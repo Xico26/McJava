@@ -1,4 +1,161 @@
 package io.github.xico26.sistemarestaurantes.pedidos;
 
+import io.github.xico26.sistemarestaurantes.pedidos.pagamentos.Pagamento;
+import io.github.xico26.sistemarestaurantes.produtos.Produto;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static io.github.xico26.sistemarestaurantes.pedidos.EstadoPedido.EM_PREPARACAO;
+
 public class Pedido {
+    private static int numPedidos = 0;
+    private String id;
+    private int numero;
+    private int posicaoOrdem;
+    private int tempoEstimado;
+    private int tempoEfetivo;
+    private String clienteId;
+    private String notasPedido;
+    private List<Produto> produtos;
+    private Pagamento pagamento;
+    private TipoEntrega tipoEntrega;
+    private EstadoPedido estadoPedido;
+
+    public Pedido (String clienteId, String notasPedido, List<Produto> produtos, Pagamento pagamento,  TipoEntrega tipoEntrega) {
+        this.id = UUID.randomUUID().toString();
+        this.numero = numPedidos;
+        this.clienteId = clienteId;
+        this.notasPedido = notasPedido;
+        this.produtos = new ArrayList<>(produtos);
+        this.pagamento = pagamento;
+        this.tipoEntrega = tipoEntrega;
+        this.estadoPedido = EM_PREPARACAO;
+
+        numPedidos++;
+    }
+
+    public Pedido (Pedido pedido) {
+        this.id = pedido.getId();
+        this.numero = pedido.getNumero();
+        this.posicaoOrdem = pedido.getPosicaoOrdem();
+        this.tempoEstimado = pedido.getTempoEstimado();
+        this.tempoEfetivo = pedido.getTempoEfetivo();
+        this.clienteId = pedido.getClienteId();
+        this.notasPedido = pedido.getNotasPedido();
+        this.produtos = new ArrayList<>(pedido.getProdutos());
+        this.pagamento = pedido.getPagamento();
+        this.tipoEntrega = pedido.getTipoEntrega();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+
+    public void setNumero(int numero) {
+        this.numero = numero;
+    }
+
+    public int getPosicaoOrdem() {
+        return posicaoOrdem;
+    }
+
+    public void setPosicaoOrdem(int posicaoOrdem) {
+        this.posicaoOrdem = posicaoOrdem;
+    }
+
+    public int getTempoEstimado() {
+        return tempoEstimado;
+    }
+
+    public void setTempoEstimado(int tempoEstimado) {
+        this.tempoEstimado = tempoEstimado;
+    }
+
+    public int getTempoEfetivo() {
+        return tempoEfetivo;
+    }
+
+    public void setTempoEfetivo(int tempoEfetivo) {
+        this.tempoEfetivo = tempoEfetivo;
+    }
+
+    public String getClienteId() {
+        return clienteId;
+    }
+
+    public void setClienteId(String clienteId) {
+        this.clienteId = clienteId;
+    }
+
+    public String getNotasPedido() {
+        return notasPedido;
+    }
+
+    public void setNotasPedido(String notasPedido) {
+        this.notasPedido = notasPedido;
+    }
+
+    public List<Produto> getProdutos() {
+        return produtos;
+    }
+
+    public void setProdutos(List<Produto> produtos) {
+        this.produtos = produtos;
+    }
+
+    public Pagamento getPagamento() {
+        return pagamento;
+    }
+
+    public void setPagamento(Pagamento pagamento) {
+        this.pagamento = pagamento;
+    }
+
+    public TipoEntrega getTipoEntrega() {
+        return tipoEntrega;
+    }
+
+    public void setTipoEntrega(TipoEntrega tipoEntrega) {
+        this.tipoEntrega = tipoEntrega;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode() * 3 + this.numero +  this.posicaoOrdem;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
+            return false;
+        }
+
+        Pedido p = (Pedido) obj;
+        return this.id.equals(p.getId()) && this.clienteId.equals(p.getClienteId());
+    }
+
+    @Override
+    protected Object clone() {
+        return new Pedido(this);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Pedido ").append(this.numero).append("\n");
+        sb.append("Posição na ordem:  ").append(this.posicaoOrdem).append("\n");
+        sb.append("Tempo estimado:  ").append(this.tempoEstimado).append("\n");
+
+        return sb.toString();
+    }
 }

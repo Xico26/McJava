@@ -1,4 +1,15 @@
 package io.github.xico26.sistemarestaurantes.produtos;
 
+import io.github.xico26.sistemarestaurantes.restaurante.armazem.Alergenio;
+
+import java.util.List;
+
 public class Bebida extends Produto {
+    public Bebida(String nome, double preco, int peso, List<Alergenio> alergenios) {
+        super(nome, preco, peso, alergenios);
+    }
+
+    public Bebida(Produto p) {
+        super(p);
+    }
 }
