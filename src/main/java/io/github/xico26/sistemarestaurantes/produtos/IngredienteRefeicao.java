@@ -1,6 +1,6 @@
 package io.github.xico26.sistemarestaurantes.produtos;
 
-import io.github.xico26.sistemarestaurantes.restaurante.armazem.Ingrediente;
+import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 
 public class IngredienteRefeicao {
     private int quantidade;

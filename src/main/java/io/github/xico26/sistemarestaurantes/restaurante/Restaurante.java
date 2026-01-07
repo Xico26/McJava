@@ -1,22 +1,20 @@
 package io.github.xico26.sistemarestaurantes.restaurante;
 
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
-import io.github.xico26.sistemarestaurantes.funcionarios.GestorRestaurante;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
-import io.github.xico26.sistemarestaurantes.restaurante.armazem.Armazem;
 
 import java.util.*;
 
 public class Restaurante {
     private String id;
     private String localizacao;
-    private GestorRestaurante gestorRestaurante;
+    private String gestorRestaurante;
     private Armazem armazem;
     private List<PostoTrabalho> postosTrabalho;
     private Map<String, Funcionario> funcionarios;
     private Map<String, Pedido> pedidos;
 
-    public Restaurante (String localizacao, GestorRestaurante gestorRestaurante) {
+    public Restaurante (String localizacao, String gestorRestaurante) {
         this.id = UUID.randomUUID().toString();
         this.localizacao = localizacao;
         this.gestorRestaurante = gestorRestaurante;
@@ -52,11 +50,11 @@ public class Restaurante {
         this.localizacao = localizacao;
     }
 
-    public GestorRestaurante getGestorRestaurante() {
+    public String getGestorRestaurante() {
         return gestorRestaurante;
     }
 
-    public void setGestorRestaurante(GestorRestaurante gestorRestaurante) {
+    public void setGestorRestaurante(String gestorRestaurante) {
         this.gestorRestaurante = gestorRestaurante;
     }
 

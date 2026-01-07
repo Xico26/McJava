@@ -1,8 +1,8 @@
 package io.github.xico26.sistemarestaurantes.pedidos;
 
-import io.github.xico26.sistemarestaurantes.pedidos.pagamentos.Pagamento;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,8 +22,9 @@ public class Pedido {
     private Pagamento pagamento;
     private TipoEntrega tipoEntrega;
     private EstadoPedido estadoPedido;
+    LocalDateTime dataPedido;
 
-    public Pedido (String clienteId, String notasPedido, List<Produto> produtos, Pagamento pagamento,  TipoEntrega tipoEntrega) {
+    public Pedido (String clienteId, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega) {
         this.id = UUID.randomUUID().toString();
         this.numero = numPedidos;
         this.clienteId = clienteId;
@@ -32,6 +33,7 @@ public class Pedido {
         this.pagamento = pagamento;
         this.tipoEntrega = tipoEntrega;
         this.estadoPedido = EM_PREPARACAO;
+        this.dataPedido = LocalDateTime.now();
 
         numPedidos++;
     }
@@ -47,6 +49,8 @@ public class Pedido {
         this.produtos = new ArrayList<>(pedido.getProdutos());
         this.pagamento = pedido.getPagamento();
         this.tipoEntrega = pedido.getTipoEntrega();
+        this.estadoPedido = pedido.getEstadoPedido();
+        this.dataPedido = pedido.getDataPedido();
     }
 
     public String getId() {
@@ -123,6 +127,25 @@ public class Pedido {
 
     public void setTipoEntrega(TipoEntrega tipoEntrega) {
         this.tipoEntrega = tipoEntrega;
+    }
+
+    public EstadoPedido getEstadoPedido() {
+        return estadoPedido;
+    }
+
+    public void setEstadoPedido(EstadoPedido estadoPedido) {
+        this.estadoPedido = estadoPedido;
+    }
+
+    public LocalDateTime getDataPedido() {
+        return dataPedido;
+    }
+
+    public void setDataPedido(LocalDateTime dataPedido) {
+        this.dataPedido = dataPedido;
+    }
+
+    public void pagarPedido() {
     }
 
     @Override

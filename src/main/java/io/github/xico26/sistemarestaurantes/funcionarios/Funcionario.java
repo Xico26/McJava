@@ -6,17 +6,20 @@ public class Funcionario {
     private String id;
     private String nome;
     private String contacto;
+    private CargoFuncionario cargo;
 
-    public Funcionario(String nome, String contacto) {
+    public Funcionario(String nome, String contacto, CargoFuncionario cargo) {
         this.id = UUID.randomUUID().toString();
         this.nome = nome;
         this.contacto = contacto;
+        this.cargo = cargo;
     }
 
     public Funcionario(Funcionario f) {
         this.id = f.getId();
         this.nome = f.getNome();
         this.contacto = f.getContacto();
+        this.cargo = f.getCargo();
     }
 
     public String getId() {
@@ -41,6 +44,14 @@ public class Funcionario {
 
     public void setContacto(String contacto) {
         this.contacto = contacto;
+    }
+
+    public CargoFuncionario getCargo() {
+        return cargo;
+    }
+
+    public void setCargo(CargoFuncionario cargo) {
+        this.cargo = cargo;
     }
 
     @Override

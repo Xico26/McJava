@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public class PostoTrabalho {
     private String id;
-    private Funcao funcao;
+    private String funcionarioId;
 
     public PostoTrabalho() {
         this.id = UUID.randomUUID().toString();
@@ -22,12 +22,12 @@ public class PostoTrabalho {
         this.id = id;
     }
 
-    public Funcao getFuncao() {
-        return funcao;
+    public String getFuncionarioId() {
+        return funcionarioId;
     }
 
-    public void setFuncao(Funcao funcao) {
-        this.funcao = funcao;
+    public void setFuncionarioId(String funcionarioId) {
+        this.funcionarioId = funcionarioId;
     }
 
     @Override

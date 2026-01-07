@@ -1,6 +1,7 @@
 package io.github.xico26.data;
 
 import io.github.xico26.sistemarestaurantes.clientes.Cliente;
+import io.github.xico26.sistemarestaurantes.clientes.ClienteComConta;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -11,8 +12,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class ClienteDAO implements Map<String, Cliente> {
+public class ClienteDAO implements Map<String, ClienteComConta> {
     private static ClienteDAO singleton = null;
+
+    public static ClienteDAO getInstance() {
+        if (ClienteDAO.singleton == null) {
+            ClienteDAO.singleton = new ClienteDAO();
+        }
+        return ClienteDAO.singleton;
+    }
 
     private ClienteDAO () {
         try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
@@ -61,22 +69,22 @@ public class ClienteDAO implements Map<String, Cliente> {
     }
 
     @Override
-    public Cliente get(Object key) {
+    public ClienteComConta get(Object key) {
         return null;
     }
 
     @Override
-    public Cliente put(String key, Cliente value) {
+    public ClienteComConta put(String key, ClienteComConta value) {
         return null;
     }
 
     @Override
-    public Cliente remove(Object key) {
+    public ClienteComConta remove(Object key) {
         return null;
     }
 
     @Override
-    public void putAll(Map<? extends String, ? extends Cliente> m) {
+    public void putAll(Map<? extends String, ? extends ClienteComConta> m) {
 
     }
 
@@ -91,12 +99,12 @@ public class ClienteDAO implements Map<String, Cliente> {
     }
 
     @Override
-    public Collection<Cliente> values() {
+    public Collection<ClienteComConta> values() {
         return List.of();
     }
 
     @Override
-    public Set<Entry<String, Cliente>> entrySet() {
+    public Set<Entry<String, ClienteComConta>> entrySet() {
         return Set.of();
     }
 }

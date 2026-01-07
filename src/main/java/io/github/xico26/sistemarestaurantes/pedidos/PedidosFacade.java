@@ -1,6 +1,6 @@
 package io.github.xico26.sistemarestaurantes.pedidos;
 
-import io.github.xico26.sistemarestaurantes.pedidos.pagamentos.Pagamento;
+import io.github.xico26.data.PedidoDAO;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.util.List;
@@ -8,6 +8,10 @@ import java.util.Map;
 
 public class PedidosFacade implements IGestPedidos {
     private Map<String, Pedido> pedidos;
+
+    public PedidosFacade() {
+        this.pedidos = PedidoDAO.getInstance();
+    }
 
     @Override
     public int calcularTempoEstimado(Pedido p) {
