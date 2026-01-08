@@ -246,7 +246,17 @@ public class RestauranteDAO implements Map<String, Restaurante> {
 
     @Override
     public Set<String> keySet() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Set<String> keys = new HashSet<>();
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             Statement stm = conn.createStatement();
+             ResultSet rs = stm.executeQuery("SELECT id FROM Restaurante")) {
+            while (rs.next()) {
+                keys.add(rs.getString("id"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return keys;
     }
 
     @Override
@@ -267,7 +277,14 @@ public class RestauranteDAO implements Map<String, Restaurante> {
 
     @Override
     public Set<Entry<String, Restaurante>> entrySet() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Set<Entry<String, Restaurante>> entries = new HashSet<>();
+        for (String id : this.keySet()) {
+            Restaurante r = this.get(id);
+            if (r != null) {
+                entries.add(new AbstractMap.SimpleEntry<>(id, r));
+            }
+        }
+        return entries;
     }
 
     public Map<String, Funcionario> getFuncionariosRestaurante (String restauranteId) throws SQLException {

@@ -5,20 +5,28 @@ import java.util.UUID;
 public class Funcionario {
     private String id;
     private String nome;
+    private String username;
+    private String password;
     private String contacto;
+    private String restauranteId;
     private CargoFuncionario cargo;
 
-    public Funcionario(String nome, String contacto, CargoFuncionario cargo) {
+    public Funcionario(String nome, String contacto, String username, String password, CargoFuncionario cargo) {
         this.id = UUID.randomUUID().toString();
         this.nome = nome;
+        this.username = username;
+        this.password = password;
         this.contacto = contacto;
         this.cargo = cargo;
     }
 
-    public Funcionario (String id, String nome, String contacto, String cargo) {
+    public Funcionario (String id, String nome, String contacto, String username, String password, String restauranteId, String cargo) {
         this.id = id;
         this.nome = nome;
         this.contacto = contacto;
+        this.username = username;
+        this.password = password;
+        this.restauranteId = restauranteId;
 
         switch (cargo.toUpperCase()) {
             case "ADMINISTRADOR":
@@ -41,6 +49,9 @@ public class Funcionario {
         this.nome = f.getNome();
         this.contacto = f.getContacto();
         this.cargo = f.getCargo();
+        this.username = f.getUsername();
+        this.password = f.getPassword();
+        this.restauranteId = f.getRestauranteId();
     }
 
     public String getId() {
@@ -73,6 +84,30 @@ public class Funcionario {
 
     public void setCargo(CargoFuncionario cargo) {
         this.cargo = cargo;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getRestauranteId() {
+        return restauranteId;
+    }
+
+    public void setRestauranteId(String restauranteId) {
+        this.restauranteId = restauranteId;
     }
 
     @Override

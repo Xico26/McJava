@@ -12,14 +12,9 @@ import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
-/**
- * Exemplo de interface em modo texto.
- *
- * @author DSS
- * @version 20230915
- */
 public class UIGlobal {
     private ISistemaRestaurantes sistemaRestaurantes;
     private Scanner scanner;
@@ -55,11 +50,9 @@ public class UIGlobal {
                 "Modo Gestor"
         });
 
-        // Registar pré-condições das transições
         // menuUI.setPreCondition(1, ()->this.sistemaRestaurantes.existemRestaurantes());
         // menuUI.setPreCondition(2, ()->this.sistemaRestaurantes.existemRestaurantes());
 
-        // Registar os handlers das transições
         menuUI.setHandler(1, this::modoKiosk);
         menuUI.setHandler(2, this::modoPostoTrabalho);
         menuUI.setHandler(3, this::modoGestor);
@@ -89,10 +82,77 @@ public class UIGlobal {
     }
 
     private void modoPostoTrabalho() {
-        System.out.println("not implemented");
+        String funcionarioId = null;
+        int numTentativas = 0;
+
+        while (funcionarioId == null && numTentativas < 3) {
+            System.out.print("Introduza o seu username: ");
+            String username = scanner.next();
+            System.out.print("Introduza a sua password: ");
+            String password = scanner.next();
+
+            funcionarioId = this.sistemaRestaurantes.validaAcesso(username, password);
+
+            if (funcionarioId == null) {
+                System.out.println("Credenciais inválidas!");
+                numTentativas++;
+            }
+        }
+
+        if (funcionarioId == null) {
+            System.out.println("Número máximo de tentativas atingidas!");
+            return;
+        }
+
+        String restauranteId = this.sistemaRestaurantes.getRestauranteFuncionario(funcionarioId);
+        if (restauranteId == null) {
+            System.out.println("Sem restaurante associado!");
+            return;
+        }
+
+        String postoTrabalhoId = this.sistemaRestaurantes.getPostoTrabalhoFuncionario(restauranteId, funcionarioId);
+        if (postoTrabalhoId == null) {
+            System.out.println("Sem posto de trabalho associado!");
+            return;
+        }
+
+        DisplayFuncionario df = new DisplayFuncionario(sistemaRestaurantes, restauranteId, funcionarioId, postoTrabalhoId);
+
+        df.run();
     }
 
     private void modoGestor() {
-        System.out.println("Modo Gestor");
+        String funcionarioId = null;
+        int numTentativas = 0;
+
+        while (funcionarioId == null && numTentativas < 3) {
+            System.out.print("Introduza o seu username: ");
+            String username = scanner.nextLine();
+            System.out.print("Introduza a sua password: ");
+            String password = scanner.nextLine();
+
+            funcionarioId = this.sistemaRestaurantes.validaAcesso(username, password);
+
+            if (funcionarioId == null) {
+                System.out.println("Credenciais inválidas!");
+                numTentativas++;
+            }
+        }
+
+        if (funcionarioId == null) {
+            System.out.println("Número máximo de tentativas atingidas!");
+            return;
+        }
+
+        String cargo = this.sistemaRestaurantes.getCargo(funcionarioId);
+
+        if (!(Objects.equals(cargo, "ADMINISTRADOR") || Objects.equals(cargo, "GESTOR_RESTAURANTE"))) {
+            System.out.println("Sem permissões!");
+            return;
+        }
+
+        GestaoUI gestaoUI = new GestaoUI(sistemaRestaurantes, funcionarioId, cargo);
+
+        gestaoUI.run();
     }
 }

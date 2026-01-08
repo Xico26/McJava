@@ -19,4 +19,17 @@ public class DisplayFuncionario {
         this.funcionarioId = funcionarioId;
         this.postoTrabalhoId = postoTrabalhoId;
     }
+
+    public void run() {
+        System.out.println("--------------------");
+        System.out.println("MODO DE ADMINISTRAÇÃO");
+        System.out.println("--------------------");
+        System.out.println("Bem vindo ao McJava!");
+        this.menuPrincipal();
+        System.out.println("A sair...");
+    }
+
+    private void menuPrincipal() {
+
+    }
 }

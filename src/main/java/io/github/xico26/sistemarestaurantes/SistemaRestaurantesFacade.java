@@ -1,8 +1,11 @@
 package io.github.xico26.sistemarestaurantes;
 
+import io.github.xico26.data.FuncionarioDAO;
 import io.github.xico26.data.RestauranteDAO;
+import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
 import io.github.xico26.sistemarestaurantes.ingredientes.Alergenio;
 import io.github.xico26.sistemarestaurantes.ingredientes.IGestIngredientes;
+import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 import io.github.xico26.sistemarestaurantes.ingredientes.IngredientesFacade;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
 import io.github.xico26.sistemarestaurantes.produtos.*;
@@ -19,11 +22,13 @@ public class SistemaRestaurantesFacade implements ISistemaRestaurantes {
     private IGestProdutos produtos;
     private Map<String,IGestRestaurante> restaurantes;
     private IGestIngredientes ingredientes;
+    private Map<String, Funcionario> funcionarios;
 
     public SistemaRestaurantesFacade() {
         this.produtos = new ProdutosFacade();
         this.restaurantes = new HashMap<>();
         this.ingredientes = new IngredientesFacade();
+        this.funcionarios = FuncionarioDAO.getInstance();
         criarMapRestaurantes();
     }
 
@@ -51,7 +56,7 @@ public class SistemaRestaurantesFacade implements ISistemaRestaurantes {
 
     @Override
     public List<Restaurante> getRestaurantes() {
-        return List.of();
+        return new ArrayList<>(RestauranteDAO.getInstance().values());
     }
 
     @Override
@@ -86,6 +91,7 @@ public class SistemaRestaurantesFacade implements ISistemaRestaurantes {
     public void adicionaRestaurante(String localizacao) {
         Restaurante r = new Restaurante(localizacao);
 
+        RestauranteDAO.getInstance().put(r.getId(), r);
         this.restaurantes.put(r.getId(), new RestauranteFacade(r));
     }
 
@@ -107,5 +113,57 @@ public class SistemaRestaurantesFacade implements ISistemaRestaurantes {
     @Override
     public void finalizarPedido (Pedido pedido, String restauranteId) {
         this.restaurantes.get(restauranteId).adicionarPedido(pedido);
+    }
+
+    @Override
+    public List<Ingrediente> getIngredientes() {
+        return new ArrayList<>(this.ingredientes.getIngredientes());
+    }
+
+    @Override
+    public List<Alergenio> getAlergenios() {
+        return new ArrayList<>(this.ingredientes.getAlergenios());
+    }
+
+    @Override
+    public String validaAcesso(String username, String password) {
+        Funcionario f = ((FuncionarioDAO) this.funcionarios).getFuncionarioByUsername(username);
+
+        if (f == null) {
+            return null;
+        }
+
+        if (!f.getPassword().equals(password)) {
+            return null;
+        }
+
+        return f.getId();
+    }
+
+    @Override
+    public String getRestauranteFuncionario (String funcionarioId) {
+        return this.funcionarios.get(funcionarioId).getRestauranteId();
+    }
+
+    @Override
+    public String getPostoTrabalhoFuncionario(String restauranteId, String funcionarioId) {
+        return this.restaurantes.get(restauranteId).getPostoTrabalhoFuncionario(funcionarioId);
+    }
+
+    @Override
+    public String getCargo(String funcionarioId) {
+        return this.funcionarios.get(funcionarioId).getCargo().toString();
+    }
+
+    @Override
+    public void adicionaIngrediente(String nome) {
+        Ingrediente i = new Ingrediente(nome);
+        this.ingredientes.adicionarIngrediente(i);
+    }
+
+    @Override
+    public void adicionaAlergenio(String nome) {
+        Alergenio a = new Alergenio(nome);
+        this.ingredientes.adicionarAlergenio(a);
     }
 }

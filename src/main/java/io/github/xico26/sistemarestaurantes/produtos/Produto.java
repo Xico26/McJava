@@ -111,6 +111,16 @@ public class Produto {
         this.ingredientes = ingredientes;
     }
 
+    public boolean contemAlergeniosExcluidos (List<Alergenio> alergenios) {
+        for (Alergenio alergenio : alergenios) {
+            if (this.alergenios.contains(alergenio)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public int hashCode() {
         return this.id.hashCode() * 13 + this.nome.hashCode();

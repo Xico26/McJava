@@ -20,7 +20,7 @@ public class Restaurante {
     public Restaurante (String localizacao) {
         this.id = UUID.randomUUID().toString();
         this.localizacao = localizacao;
-        this.gestorRestaurante = "";
+        this.gestorRestaurante = null;
         this.armazem = new Armazem();
         this.postosTrabalho = new ArrayList<>();
         this.funcionarios = new HashMap<>();
@@ -124,6 +124,16 @@ public class Restaurante {
 
         List<Tarefa> tarefas = this.tarefas.get(pedidoId);
         tarefas.add(tarefa);
+    }
+
+    public String getPostoTrabalhoFuncionario (String funcionarioId) {
+        for (PostoTrabalho p : this.postosTrabalho) {
+            if (p.getFuncionarioId().equals(funcionarioId)) {
+                return p.getNome();
+            }
+        }
+
+        return null;
     }
 
     @Override

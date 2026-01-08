@@ -1,26 +1,33 @@
 package io.github.xico26.ui;
 
 import io.github.xico26.sistemarestaurantes.ISistemaRestaurantes;
+import io.github.xico26.sistemarestaurantes.ingredientes.Alergenio;
 import io.github.xico26.sistemarestaurantes.pedidos.MetodoPagamento;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.produtos.Menu;
 
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 public class Kiosk {
-    private ISistemaRestaurantes sistemaRestaurantes;
-    private Scanner scanner;
-    private String restauranteId;
+    private final ISistemaRestaurantes sistemaRestaurantes;
+    private final Scanner scanner;
+    private final String restauranteId;
     private Pedido pedidoAtual;
+    private List<Produto> produtos;
+    private List<Menu> menus;
+    private List<Alergenio> alergeniosExcluidos;
 
     public Kiosk(ISistemaRestaurantes sistemaRestaurantes, String restauranteId) {
         this.sistemaRestaurantes = sistemaRestaurantes;
         this.scanner = new Scanner(System.in);
         this.restauranteId = restauranteId;
         this.pedidoAtual = null;
+        this.produtos = null;
+        this.menus = null;
+        this.alergeniosExcluidos = new ArrayList<>();
     }
 
     /**
@@ -72,20 +79,57 @@ public class Kiosk {
         menu.run();
     }
 
-    private void selecionarMenu() {
-        List<Menu> menus = this.sistemaRestaurantes.getMenus(restauranteId);
+    private void filtrarAlergenios() {
+        List<Alergenio> alergenios = this.sistemaRestaurantes.getAlergenios();
+        String[] nomesAlergenios = alergenios.stream().map(Alergenio::getNome).toArray(String[]::new);
 
-        if (menus.isEmpty()) {
+        MenuUI menu = new MenuUI("Selecione os alergénios a filtrar:", nomesAlergenios);
+
+        for (int i = 0; i < alergenios.size(); i++) {
+            int index = i;
+            menu.setHandler(index + 1, () -> {
+                this.alergeniosExcluidos.add(alergenios.get(index));
+                System.out.println("Adicionado à lista de alergénios a filtrar.");
+            });
+        }
+
+        menu.run();
+    }
+
+    private void selecionarMenu() {
+        if (this.menus == null) {
+            this.menus = this.sistemaRestaurantes.getMenus(restauranteId);
+        }
+
+        if (this.alergeniosExcluidos.isEmpty()) {
+            System.out.print("Deseja filtrar alergénios (Sim/Não): ");
+            String in = scanner.next();
+            if (in.equals("Sim")) {
+                this.filtrarAlergenios();
+            }
+        }
+
+        List<Menu> menusFiltrados = new ArrayList<>();
+
+        if (!this.alergeniosExcluidos.isEmpty()) {
+            for (Menu menu : this.menus) {
+                if (!menu.contemAlergeniosExcluidos(this.alergeniosExcluidos)) {
+                    menusFiltrados.add(menu);
+                }
+            }
+        }
+
+        if (menusFiltrados.isEmpty()) {
             System.out.println("Sem menus disponíveis!");
             return;
         }
 
-        String[] nomesMenus = menus.stream().map(Menu::getNome).toArray(String[]::new);
+        String[] nomesMenus = menusFiltrados.stream().map(Menu::getNome).toArray(String[]::new);
         MenuUI menuMenus = new MenuUI("Menus disponíveis",nomesMenus);
-        for (int i = 0; i < menus.size(); i++) {
+        for (int i = 0; i < menusFiltrados.size(); i++) {
             int index = i;
             menuMenus.setHandler(index+1,() -> {
-                this.pedidoAtual.adicionarProduto(menus.get(index));
+                this.pedidoAtual.adicionarProduto(menusFiltrados.get(index));
             });
         }
 
@@ -93,18 +137,38 @@ public class Kiosk {
     }
 
     private void selecionarItem() {
-        List<Produto> produtos =  this.sistemaRestaurantes.getProdutosIndividuais(restauranteId);
+        if (this.produtos == null) {
+            this.produtos =  this.sistemaRestaurantes.getProdutosIndividuais(restauranteId);
+        }
 
-        if (produtos.isEmpty()) {
+        if (this.alergeniosExcluidos.isEmpty()) {
+            System.out.print("Deseja filtrar alergénios (Sim/Não): ");
+            String in = scanner.next();
+            if (in.equals("Sim")) {
+                this.filtrarAlergenios();
+            }
+        }
+
+        List<Produto> produtosFiltrados = new ArrayList<>();
+
+        if (!this.alergeniosExcluidos.isEmpty()) {
+            for (Produto produto : this.produtos) {
+                if (!produto.contemAlergeniosExcluidos(this.alergeniosExcluidos)) {
+                    produtosFiltrados.add(produto);
+                }
+            }
+        }
+
+        if (produtosFiltrados.isEmpty()) {
             System.out.println("Sem produtos disponíveis!");
             return;
         }
 
-        String[] nomesProdutos = produtos.stream().map(Produto::getNome).toArray(String[]::new);
+        String[] nomesProdutos = produtosFiltrados.stream().map(Produto::getNome).toArray(String[]::new);
         MenuUI menuProdutos = new MenuUI("Produtos disponíveis", nomesProdutos);
-        for (int i = 0; i < produtos.size(); i++) {
+        for (int i = 0; i < produtosFiltrados.size(); i++) {
             int index = i;
-            menuProdutos.setHandler(index+1,() -> this.pedidoAtual.adicionarProduto(produtos.get(index)));
+            menuProdutos.setHandler(index+1,() -> this.pedidoAtual.adicionarProduto(produtosFiltrados.get(index)));
         }
 
         menuProdutos.run();

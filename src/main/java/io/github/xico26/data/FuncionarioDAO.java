@@ -76,9 +76,12 @@ public class FuncionarioDAO implements Map<String, Funcionario> {
                     String id = rs.getString("id");
                     String nome = rs.getString("nome");
                     String contacto = rs.getString("contacto");
+                    String username = rs.getString("username");
+                    String password = rs.getString("password");
+                    String restauranteId = rs.getString("restaurante_id");
                     String cargo = rs.getString("cargo");
 
-                    f = new Funcionario(id, nome, contacto, cargo);
+                    f = new Funcionario(id, nome, contacto, username, password, restauranteId, cargo);
                 }
             }
         } catch (SQLException e) {
@@ -91,19 +94,32 @@ public class FuncionarioDAO implements Map<String, Funcionario> {
 
     @Override
     public Funcionario put(String key, Funcionario value) {
-        Funcionario res = null;
+        Funcionario res = this.get(key);
+        String sql = "INSERT INTO Funcionario (id, nome, contacto, username, password, cargo, restaurante_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                "ON CONFLICT (id) DO UPDATE SET " +
+                "nome = EXCLUDED.nome, " +
+                "contacto = EXCLUDED.contacto, " +
+                "username = EXCLUDED.username, " +
+                "password = EXCLUDED.password, " +
+                "cargo = EXCLUDED.cargo, " +
+                "restaurante_id = EXCLUDED.restaurante_id";
+
         try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
-             Statement stm = conn.createStatement()) {
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
 
-            // Inserir aluno
-            stm.executeUpdate(
-                    "INSERT INTO Funcionario VALUES ('"+value.getId()+"', '"+value.getNome()+"', '"+value.getContacto()+"', '"+value.getCargo()+"') " +
-                            "ON CONFLICT (id) DO UPDATE SET nome=excluded.nome, contacto=excluded.contacto,  cargo=excluded.cargo);");
+            pstm.setString(1, value.getId());
+            pstm.setString(2, value.getNome());
+            pstm.setString(3, value.getContacto());
+            pstm.setString(4, value.getUsername());
+            pstm.setString(5, value.getPassword());
+            pstm.setString(6, value.getCargo().toString());
+            pstm.setString(7, value.getRestauranteId());
 
+            pstm.executeUpdate();
         } catch (SQLException e) {
-            // Database error!
             e.printStackTrace();
-            throw new NullPointerException(e.getMessage());
+            throw new RuntimeException(e);
         }
         return res;
     }
@@ -144,7 +160,17 @@ public class FuncionarioDAO implements Map<String, Funcionario> {
 
     @Override
     public Set<String> keySet() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Set<String> keys = new HashSet<>();
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             Statement stm = conn.createStatement();
+             ResultSet rs = stm.executeQuery("SELECT id FROM Funcionario")) {
+            while (rs.next()) {
+                keys.add(rs.getString("id"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return keys;
     }
 
     @Override
@@ -168,6 +194,25 @@ public class FuncionarioDAO implements Map<String, Funcionario> {
 
     @Override
     public Set<Entry<String, Funcionario>> entrySet() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        Set<Entry<String, Funcionario>> entries = new HashSet<>();
+        for (String key : this.keySet()) {
+            entries.add(new AbstractMap.SimpleEntry<>(key, this.get(key)));
+        }
+        return entries;
+    }
+
+    public Funcionario getFuncionarioByUsername (String username) {
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement("SELECT id FROM Funcionario WHERE username = ?")) {
+            pstm.setString(1, username);
+            try (ResultSet rs = pstm.executeQuery()) {
+                if (rs.next()) {
+                    return this.get(rs.getString("id"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
     }
 }

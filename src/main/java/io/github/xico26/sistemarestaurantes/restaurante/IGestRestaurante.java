@@ -27,4 +27,6 @@ public interface IGestRestaurante {
     boolean haStockIngredientesProduto(Produto p);
 
     void adicionarPedido(Pedido pedido);
+
+    String getPostoTrabalhoFuncionario (String funcionarioId);
 }

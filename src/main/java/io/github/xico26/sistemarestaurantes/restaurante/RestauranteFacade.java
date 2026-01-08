@@ -89,4 +89,9 @@ public class RestauranteFacade implements IGestRestaurante {
             }
         }
     }
+
+    @Override
+    public String getPostoTrabalhoFuncionario(String funcionarioId) {
+        return this.restaurante.getPostoTrabalhoFuncionario(funcionarioId);
+    }
 }

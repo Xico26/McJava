@@ -17,6 +17,8 @@ public class DatabaseManager {
                         id VARCHAR(50) NOT NULL PRIMARY KEY,
                         nome VARCHAR(100) NOT NULL,
                         contacto VARCHAR(20) NOT NULL,
+                        username VARCHAR(100) UNIQUE NOT NULL,
+                        password VARCHAR(100) NOT NULL,
                         cargo VARCHAR(30) NOT NULL,
                         CONSTRAINT chk_cargo CHECK (cargo IN (
                             'ADMINISTRADOR',
