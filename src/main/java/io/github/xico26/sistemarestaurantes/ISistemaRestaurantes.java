@@ -1,8 +1,8 @@
 package io.github.xico26.sistemarestaurantes;
 
-import io.github.xico26.sistemarestaurantes.clientes.ClienteComConta;
 import io.github.xico26.sistemarestaurantes.ingredientes.Alergenio;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
+import io.github.xico26.sistemarestaurantes.produtos.Menu;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
 
@@ -13,15 +13,21 @@ public interface ISistemaRestaurantes {
 
     void consultarEstatisticasGlobais();
 
-    List<Produto> getProdutosFiltrados (List<Alergenio> alergenios);
+    List<Produto> getProdutosFiltrados (String restauranteId, List<Alergenio> alergenios);
 
     List<Restaurante> getRestaurantes();
 
-    List<ClienteComConta> getClientesComConta();
+    List<Produto> getProdutosIndividuais(String restauranteId);
 
-    List<Produto> getProdutos();
+    List<Menu> getMenus(String restauranteId);
 
-    void adicionaRestaurante (Restaurante restaurante);
+    void adicionaRestaurante (String localizacao);
 
     boolean existemRestaurantes ();
+
+    boolean existemMenus (String restauranteId);
+
+    boolean existemProdutos (String restauranteId);
+
+    public void finalizarPedido (Pedido pedido, String restauranteId);
 }

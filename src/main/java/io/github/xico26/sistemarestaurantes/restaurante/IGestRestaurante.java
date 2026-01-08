@@ -2,6 +2,7 @@ package io.github.xico26.sistemarestaurantes.restaurante;
 
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
+import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,13 @@ public interface IGestRestaurante {
 
     List<Pedido> getPedidosAtuais();
 
-    void adicionarPedido (Pedido p);
-
     void atribuirPedido (Pedido p, PostoTrabalho pt);
+
+    boolean existemMenus ();
+
+    boolean existemProdutos ();
+
+    boolean haStockIngredientesProduto(Produto p);
+
+    void adicionarPedido(Pedido pedido);
 }

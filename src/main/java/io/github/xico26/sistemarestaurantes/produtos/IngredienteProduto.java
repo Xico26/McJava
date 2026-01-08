@@ -2,18 +2,18 @@ package io.github.xico26.sistemarestaurantes.produtos;
 
 import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 
-public class IngredienteRefeicao {
+public class IngredienteProduto {
     private int quantidade;
     private String notasIngrediente;
     private Ingrediente ingrediente;
 
-    public IngredienteRefeicao(int quantidade, String notasIngrediente, Ingrediente ingrediente) {
+    public IngredienteProduto(int quantidade, String notasIngrediente, Ingrediente ingrediente) {
         this.quantidade = quantidade;
         this.notasIngrediente = notasIngrediente;
         this.ingrediente = ingrediente;
     }
 
-    public IngredienteRefeicao(IngredienteRefeicao ir) {
+    public IngredienteProduto(IngredienteProduto ir) {
         this.quantidade = ir.getQuantidade();
         this.notasIngrediente = ir.getNotasIngrediente();
         this.ingrediente = ir.getIngrediente();
@@ -58,12 +58,12 @@ public class IngredienteRefeicao {
             return false;
         }
 
-        IngredienteRefeicao ir = (IngredienteRefeicao) obj;
+        IngredienteProduto ir = (IngredienteProduto) obj;
         return this.quantidade == ir.getQuantidade() &&  this.notasIngrediente.equals(ir.getNotasIngrediente()) && this.ingrediente.equals(ir.getIngrediente());
     }
 
     @Override
     protected Object clone() {
-        return new IngredienteRefeicao(this);
+        return new IngredienteProduto(this);
     }
 }

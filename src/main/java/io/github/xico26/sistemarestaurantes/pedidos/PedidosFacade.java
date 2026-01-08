@@ -34,4 +34,9 @@ public class PedidosFacade implements IGestPedidos {
     public Pedido getPedido(String numero) {
         return null;
     }
+
+    @Override
+    public void adicionarPedido(Pedido pedido) {
+        this.pedidos.put(pedido.getId(), pedido);
+    }
 }

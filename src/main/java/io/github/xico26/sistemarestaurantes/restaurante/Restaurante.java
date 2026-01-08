@@ -2,6 +2,7 @@ package io.github.xico26.sistemarestaurantes.restaurante;
 
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
+import io.github.xico26.sistemarestaurantes.pedidos.processamento.Tarefa;
 
 import java.util.*;
 
@@ -13,15 +14,19 @@ public class Restaurante {
     private List<PostoTrabalho> postosTrabalho;
     private Map<String, Funcionario> funcionarios;
     private Map<String, Pedido> pedidos;
+    private String comunicados;
+    private Map<String, List<Tarefa>> tarefas;
 
-    public Restaurante (String localizacao, String gestorRestaurante) {
+    public Restaurante (String localizacao) {
         this.id = UUID.randomUUID().toString();
         this.localizacao = localizacao;
-        this.gestorRestaurante = gestorRestaurante;
+        this.gestorRestaurante = "";
         this.armazem = new Armazem();
         this.postosTrabalho = new ArrayList<>();
         this.funcionarios = new HashMap<>();
         this.pedidos = new HashMap<>();
+        this.comunicados = "";
+        this.tarefas = new HashMap<>();
     }
 
     public Restaurante (Restaurante r) {
@@ -32,6 +37,8 @@ public class Restaurante {
         this.postosTrabalho = new ArrayList<>(r.getPostosTrabalho());
         this.funcionarios = new HashMap<>(r.getFuncionarios());
         this.pedidos = new HashMap<>(r.getPedidos());
+        this.comunicados = r.getComunicados();
+        this.tarefas = new HashMap<>(r.getTarefas());
     }
 
     public String getId() {
@@ -88,6 +95,35 @@ public class Restaurante {
 
     public void setPedidos(Map<String, Pedido> pedidos) {
         this.pedidos = pedidos;
+    }
+
+    public String getComunicados() {
+        return comunicados;
+    }
+
+    public void setComunicados(String comunicados) {
+        this.comunicados = comunicados;
+    }
+
+    public Map<String, List<Tarefa>> getTarefas() {
+        return tarefas;
+    }
+
+    public void setTarefas(Map<String, List<Tarefa>> tarefas) {
+        this.tarefas = tarefas;
+    }
+
+    public boolean temStockIngrediente (String nomeIngrediente, int quantidade) {
+        return this.armazem.temStockIngrediente(nomeIngrediente, quantidade);
+    }
+
+    public void addTarefa (String pedidoId, Tarefa tarefa) {
+        if (!this.tarefas.containsKey(pedidoId)) {
+            this.tarefas.put(pedidoId, new ArrayList<>());
+        }
+
+        List<Tarefa> tarefas = this.tarefas.get(pedidoId);
+        tarefas.add(tarefa);
     }
 
     @Override

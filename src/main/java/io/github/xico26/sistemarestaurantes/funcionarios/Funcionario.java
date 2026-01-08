@@ -15,6 +15,27 @@ public class Funcionario {
         this.cargo = cargo;
     }
 
+    public Funcionario (String id, String nome, String contacto, String cargo) {
+        this.id = id;
+        this.nome = nome;
+        this.contacto = contacto;
+
+        switch (cargo.toUpperCase()) {
+            case "ADMINISTRADOR":
+                this.cargo = CargoFuncionario.ADMINISTRADOR;
+                break;
+            case "GESTOR_RESTAURANTE":
+                this.cargo = CargoFuncionario.GESTOR_RESTAURANTE;
+                break;
+            case "STAFF_COZINHA":
+                this.cargo = CargoFuncionario.STAFF_COZINHA;
+                break;
+            case "STAFF_BALCAO":
+                this.cargo = CargoFuncionario.STAFF_BALCAO;
+                break;
+        }
+    }
+
     public Funcionario(Funcionario f) {
         this.id = f.getId();
         this.nome = f.getNome();

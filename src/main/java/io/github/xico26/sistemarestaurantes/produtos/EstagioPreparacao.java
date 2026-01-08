@@ -1,33 +1,28 @@
-package io.github.xico26.sistemarestaurantes.restaurante;
+package io.github.xico26.sistemarestaurantes.produtos;
 
 import java.util.UUID;
 
 public class EstagioPreparacao {
     private String id;
     private String nome;
-    private int duracaoEstimada;
-    private EstadoEstagio estado;
-    private String pedidoId;
     private String postoTrabalho;
-    private String notas;
+    private String ingredienteId;
+    private int duracao;
+    private int quantidade;
 
-    public EstagioPreparacao(String nome, String pedidoId, String postoTrabalho, String notas) {
+    public EstagioPreparacao(String nome, String postoTrabalho, int duracao, String ingredienteId) {
         this.id = UUID.randomUUID().toString();
         this.nome = nome;
-        this.pedidoId = pedidoId;
-        this.estado = EstadoEstagio.PENDENTE;
         this.postoTrabalho = postoTrabalho;
-        this.notas = notas;
+        this.duracao = duracao;
+        this.ingredienteId = ingredienteId;
     }
 
     public EstagioPreparacao(EstagioPreparacao ep) {
         this.id = ep.getId();
         this.nome = ep.getNome();
-        this.duracaoEstimada = ep.getDuracaoEstimada();
-        this.estado = ep.getEstado();
-        this.pedidoId = ep.getEstagioPreparacaoId();
+        this.duracao = ep.getDuracao();
         this.postoTrabalho = ep.getPostoTrabalho();
-        this.notas = ep.getNotas();
     }
 
     public String getId() {
@@ -46,28 +41,12 @@ public class EstagioPreparacao {
         this.nome = nome;
     }
 
-    public int getDuracaoEstimada() {
-        return duracaoEstimada;
+    public int getDuracao() {
+        return duracao;
     }
 
-    public void setDuracaoEstimada(int duracaoEstimada) {
-        this.duracaoEstimada = duracaoEstimada;
-    }
-
-    public EstadoEstagio getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoEstagio estado) {
-        this.estado = estado;
-    }
-
-    public String getEstagioPreparacaoId() {
-        return pedidoId;
-    }
-
-    public void setEstagioPreparacaoId(String pedidoId) {
-        this.pedidoId = pedidoId;
+    public void setDuracao(int duracao) {
+        this.duracao = duracao;
     }
 
     public String getPostoTrabalho() {
@@ -78,20 +57,20 @@ public class EstagioPreparacao {
         this.postoTrabalho = postoTrabalho;
     }
 
-    public String getNotas() {
-        return notas;
+    public String getIngredienteId() {
+        return ingredienteId;
     }
 
-    public void setNotas(String notas) {
-        this.notas = notas;
+    public void setIngredienteId(String ingredienteId) {
+        this.ingredienteId = ingredienteId;
     }
 
-    public String getPedidoId() {
-        return pedidoId;
+    public int getQuantidade() {
+        return quantidade;
     }
 
-    public void setPedidoId(String pedidoId) {
-        this.pedidoId = pedidoId;
+    public void setQuantidade(int quantidade) {
+        this.quantidade = quantidade;
     }
 
     @Override
@@ -120,6 +99,6 @@ public class EstagioPreparacao {
 
     @Override
     public String toString() {
-        return "Estágio " + this.nome + "-- Estado " + this.estado;
+        return "Estágio " + this.nome;
     }
 }

@@ -1,9 +1,9 @@
 package io.github.xico26.data;
 
 public class DAOConfig {
-    static final String USERNAME = "xico";
-    static final String PASSWORD = "";
-    private static final String DATABASE = "mcjava";
-    private static final String DRIVER = "jdbc:mysql";
-    static final String URL = DRIVER+"://localhost:3306/"+DATABASE;
+    static final String USERNAME = "postgres";
+    static final String PASSWORD = "postgresroot";
+    private static final String DATABASE = "McJava";
+    private static final String DRIVER = "jdbc:postgresql";
+    static final String URL = DRIVER+"://localhost:5432/" + DATABASE;
 }

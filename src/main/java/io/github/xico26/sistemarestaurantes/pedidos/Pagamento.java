@@ -70,6 +70,10 @@ public class Pagamento {
         this.efetuado = true;
     }
 
+    public void aumentaTotal (double valor) {
+        this.valor += valor;
+    }
+
     @Override
     public int hashCode() {
         return this.id.hashCode();

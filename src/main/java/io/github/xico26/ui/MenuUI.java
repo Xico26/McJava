@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
-public class Menu {
+public class MenuUI {
     public interface Handler {
         void execute();
     }
@@ -23,19 +23,19 @@ public class Menu {
 
 
     /**
-     * Constructor vazio para objetos da classe Menu.
+     * Constructor vazio para objetos da classe MenuUI.
      *
      * Cria um menu vazio, ao qual se podem adicionar opções.
      */
-    public Menu() {
-        this.titulo = "Menu";
+    public MenuUI() {
+        this.titulo = "MenuUI";
         this.opcoes = new ArrayList<>();
         this.disponivel = new ArrayList<>();
         this.handlers = new ArrayList<>();
     }
 
     /**
-     * Constructor para objetos da classe Menu.
+     * Constructor para objetos da classe MenuUI.
      *
      * Cria um menu de opções sem event handlers.
      * Utilização de listas é útil para definir menus dinâmicos.
@@ -43,7 +43,7 @@ public class Menu {
      * @param titulo O titulo do menu
      * @param opcoes Uma lista de Strings com as opções do menu.
      */
-    public Menu(String titulo, List<String> opcoes) {
+    public MenuUI(String titulo, List<String> opcoes) {
         this.titulo = titulo;
         this.opcoes = new ArrayList<>(opcoes);
         this.disponivel = new ArrayList<>();
@@ -55,22 +55,22 @@ public class Menu {
     }
 
     /**
-     * Constructor para objetos da classe Menu.
+     * Constructor para objetos da classe MenuUI.
      *
      * Cria um menu de opções sem event handlers.
      * Utilização de listas é útil para definir menus dinâmicos.
      *
      * @param opcoes Uma lista de Strings com as opções do menu.
      */
-    public Menu(List<String> opcoes) { this("Menu", opcoes); }
+    public MenuUI(List<String> opcoes) { this("MenuUI", opcoes); }
 
     /**
-     * Constructor para objetos da classe Menu.
+     * Constructor para objetos da classe MenuUI.
      *
      * Cria um menu de opções sem event handlers.
      * Utilização de arrays é útil para definir menus estáticos. P.e.:
      *
-     * new Menu(String[]{
+     * new MenuUI(String[]{
      *     "Opção 1",
      *     "Opção 2",
      *     "Opção 3"
@@ -79,17 +79,17 @@ public class Menu {
      * @param titulo O titulo do menu
      * @param opcoes Um array de Strings com as opções do menu.
      */
-    public Menu(String titulo, String[] opcoes) {
+    public MenuUI(String titulo, String[] opcoes) {
         this(titulo, Arrays.asList(opcoes));
     }
 
     /**
-     * Constructor para objetos da classe Menu.
+     * Constructor para objetos da classe MenuUI.
      *
      * Cria um menu de opções sem event handlers.
      * Utilização de arrays é útil para definir menus estáticos. P.e.:
      *
-     * new Menu(String[]{
+     * new MenuUI(String[]{
      *     "Opção 1",
      *     "Opção 2",
      *     "Opção 3"
@@ -97,14 +97,14 @@ public class Menu {
      *
      * @param opcoes Um array de Strings com as opções do menu.
      */
-    public Menu(String[] opcoes) {
+    public MenuUI(String[] opcoes) {
         this(Arrays.asList(opcoes));
     }
 
     // Métodos de instância
 
     /**
-     * Adicionar opções a um Menu.
+     * Adicionar opções a um MenuUI.
      *
      * @param name A opção a apresentar.
      * @param p A pré-condição da opção.

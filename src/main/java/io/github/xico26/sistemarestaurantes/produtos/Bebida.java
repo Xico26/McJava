@@ -9,6 +9,10 @@ public class Bebida extends Produto {
         super(nome, preco, peso, alergenios);
     }
 
+    public Bebida() {
+        super();
+    }
+
     public Bebida(Produto p) {
         super(p);
     }

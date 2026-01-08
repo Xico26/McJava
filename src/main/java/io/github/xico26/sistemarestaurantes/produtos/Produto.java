@@ -12,6 +12,18 @@ public class Produto {
     private double preco;
     private int peso;
     private List<Alergenio> alergenios;
+    private List<IngredienteProduto> ingredientes;
+    private List<EstagioPreparacao> estagiosPreparacao;
+
+    public Produto (String nome, double preco, int peso, List<Alergenio> alergenios, List<IngredienteProduto> ingredientes, List<EstagioPreparacao> estagiosPreparacao) {
+        this.id = UUID.randomUUID().toString();
+        this.nome = nome;
+        this.preco = preco;
+        this.peso = peso;
+        this.alergenios = new ArrayList<>(alergenios);
+        this.ingredientes = new ArrayList<>(ingredientes);
+        this.estagiosPreparacao = new ArrayList<>(estagiosPreparacao);
+    }
 
     public Produto (String nome, double preco, int peso, List<Alergenio> alergenios) {
         this.id = UUID.randomUUID().toString();
@@ -19,6 +31,8 @@ public class Produto {
         this.preco = preco;
         this.peso = peso;
         this.alergenios = new ArrayList<>(alergenios);
+        this.ingredientes = new ArrayList<>();
+        this.estagiosPreparacao = new ArrayList<>();
     }
 
     public Produto (Produto p) {
@@ -27,6 +41,18 @@ public class Produto {
         this.preco = p.getPreco();
         this.peso = p.getPeso();
         this.alergenios = new ArrayList<>(p.getAlergenios());
+        this.ingredientes = new ArrayList<>(p.getIngredientes());
+        this.estagiosPreparacao = new ArrayList<>(p.getEstagiosPreparacao());
+    }
+
+    public Produto () {
+        this.id = UUID.randomUUID().toString();
+        this.nome = "";
+        this.preco = 0;
+        this.peso = 0;
+        this.alergenios = new ArrayList<>();
+        this.ingredientes = new ArrayList<>();
+        this.estagiosPreparacao = new ArrayList<>();
     }
 
     public String getId() {
@@ -67,6 +93,22 @@ public class Produto {
 
     public void setAlergenios(List<Alergenio> alergenios) {
         this.alergenios = new ArrayList<>(alergenios);
+    }
+
+    public List<EstagioPreparacao> getEstagiosPreparacao() {
+        return estagiosPreparacao;
+    }
+
+    public void setEstagiosPreparacao(List<EstagioPreparacao> estagiosPreparacao) {
+        this.estagiosPreparacao = estagiosPreparacao;
+    }
+
+    public List<IngredienteProduto> getIngredientes() {
+        return ingredientes;
+    }
+
+    public void setIngredientes(List<IngredienteProduto> ingredientes) {
+        this.ingredientes = ingredientes;
     }
 
     @Override

@@ -12,4 +12,6 @@ public interface IGestPedidos {
     void processarPedido (Pedido p);
 
     Pedido getPedido (String numero);
+
+    void adicionarPedido (Pedido pedido);
 }

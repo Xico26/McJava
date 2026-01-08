@@ -16,7 +16,7 @@ public class Pedido {
     private int posicaoOrdem;
     private int tempoEstimado;
     private int tempoEfetivo;
-    private String clienteId;
+    private String nifCliente;
     private String notasPedido;
     private List<Produto> produtos;
     private Pagamento pagamento;
@@ -24,15 +24,29 @@ public class Pedido {
     private EstadoPedido estadoPedido;
     LocalDateTime dataPedido;
 
-    public Pedido (String clienteId, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega) {
+    public Pedido (String nifCliente, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega) {
         this.id = UUID.randomUUID().toString();
         this.numero = numPedidos;
-        this.clienteId = clienteId;
+        this.nifCliente = nifCliente;
         this.notasPedido = notasPedido;
         this.produtos = new ArrayList<>(produtos);
         this.pagamento = pagamento;
         this.tipoEntrega = tipoEntrega;
         this.estadoPedido = EM_PREPARACAO;
+        this.dataPedido = LocalDateTime.now();
+
+        numPedidos++;
+    }
+
+    public Pedido () {
+        this.id = UUID.randomUUID().toString();
+        this.numero = numPedidos;
+        this.nifCliente = "";
+        this.notasPedido = "";
+        this.produtos = new ArrayList<>();
+        this.pagamento = new Pagamento(0, null);
+        this.tipoEntrega = null;
+        this.estadoPedido = null;
         this.dataPedido = LocalDateTime.now();
 
         numPedidos++;
@@ -44,7 +58,7 @@ public class Pedido {
         this.posicaoOrdem = pedido.getPosicaoOrdem();
         this.tempoEstimado = pedido.getTempoEstimado();
         this.tempoEfetivo = pedido.getTempoEfetivo();
-        this.clienteId = pedido.getClienteId();
+        this.nifCliente = pedido.getNifCliente();
         this.notasPedido = pedido.getNotasPedido();
         this.produtos = new ArrayList<>(pedido.getProdutos());
         this.pagamento = pedido.getPagamento();
@@ -55,6 +69,10 @@ public class Pedido {
 
     public String getId() {
         return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public int getNumero() {
@@ -89,12 +107,12 @@ public class Pedido {
         this.tempoEfetivo = tempoEfetivo;
     }
 
-    public String getClienteId() {
-        return clienteId;
+    public String getNifCliente() {
+        return nifCliente;
     }
 
-    public void setClienteId(String clienteId) {
-        this.clienteId = clienteId;
+    public void setNifCliente(String nifCliente) {
+        this.nifCliente = nifCliente;
     }
 
     public String getNotasPedido() {
@@ -148,6 +166,19 @@ public class Pedido {
     public void pagarPedido() {
     }
 
+    public void adicionarProduto (Produto produto) {
+        this.produtos.add(produto);
+        this.pagamento.aumentaTotal(produto.getPreco());
+    }
+
+    public double getPreco () {
+        return this.pagamento.getValor();
+    }
+
+    public void setMetodoPagamento (MetodoPagamento metodoPagamento) {
+        this.pagamento.setMetodoPagamento(metodoPagamento);
+    }
+
     @Override
     public int hashCode() {
         return this.id.hashCode() * 3 + this.numero +  this.posicaoOrdem;
@@ -164,7 +195,7 @@ public class Pedido {
         }
 
         Pedido p = (Pedido) obj;
-        return this.id.equals(p.getId()) && this.clienteId.equals(p.getClienteId());
+        return this.id.equals(p.getId()) && this.nifCliente.equals(p.getNifCliente());
     }
 
     @Override
@@ -174,11 +205,9 @@ public class Pedido {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Pedido ").append(this.numero).append("\n");
-        sb.append("Posição na ordem:  ").append(this.posicaoOrdem).append("\n");
-        sb.append("Tempo estimado:  ").append(this.tempoEstimado).append("\n");
 
-        return sb.toString();
+        return "Pedido " + this.numero + "\n" +
+                "Posição na ordem:  " + this.posicaoOrdem + "\n" +
+                "Tempo estimado:  " + this.tempoEstimado + "\n";
     }
 }

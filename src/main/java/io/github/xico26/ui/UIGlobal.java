@@ -8,11 +8,11 @@ package io.github.xico26.ui;
 
 import io.github.xico26.sistemarestaurantes.ISistemaRestaurantes;
 import io.github.xico26.sistemarestaurantes.SistemaRestaurantesFacade;
+import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
 
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 /**
  * Exemplo de interface em modo texto.
@@ -46,36 +46,53 @@ public class UIGlobal {
     }
 
     /**
-     * Menu Principal
+     * MenuUI Principal
      */
     private void menuPrincipal() {
-        Menu menu = new Menu("Selecione o modo de utilização", new String[]{
+        MenuUI menuUI = new MenuUI("Selecione o modo de utilização", new String[]{
                 "Modo Kiosk",
                 "Modo Posto de Trabalho",
                 "Modo Gestor"
         });
 
         // Registar pré-condições das transições
-        menu.setPreCondition(1, ()->this.sistemaRestaurantes.existemRestaurantes());
-        menu.setPreCondition(2, ()->this.sistemaRestaurantes.existemRestaurantes());
+        // menuUI.setPreCondition(1, ()->this.sistemaRestaurantes.existemRestaurantes());
+        // menuUI.setPreCondition(2, ()->this.sistemaRestaurantes.existemRestaurantes());
 
         // Registar os handlers das transições
-        menu.setHandler(1, this::modoKiosk);
-        menu.setHandler(2, this::modoPostoTrabalho);
-        menu.setHandler(3, this::modoGestor);
+        menuUI.setHandler(1, this::modoKiosk);
+        menuUI.setHandler(2, this::modoPostoTrabalho);
+        menuUI.setHandler(3, this::modoGestor);
 
-        menu.run();
+        menuUI.run();
     }
 
     private void modoKiosk() {
+        List<Restaurante> restaurantes = this.sistemaRestaurantes.getRestaurantes();
 
+        if (restaurantes.isEmpty()) {
+            System.out.println("Sem restaurantes disponíveis!");
+            return;
+        }
+
+        String[] nomesRestaurantes = restaurantes.stream().map(Restaurante::getLocalizacao).toArray(String[]::new);
+        MenuUI menuRestaurantes = new MenuUI("Escolha um restaurante:", nomesRestaurantes);
+        for (int i = 0; i < restaurantes.size(); i++) {
+            int index = i;
+            menuRestaurantes.setHandler(index+1, () -> {
+                Kiosk kiosk = new Kiosk (this.sistemaRestaurantes, restaurantes.get(index + 1).getId());
+                kiosk.run();
+            });
+        }
+
+        menuRestaurantes.run();
     }
 
     private void modoPostoTrabalho() {
-
+        System.out.println("not implemented");
     }
 
     private void modoGestor() {
-
+        System.out.println("Modo Gestor");
     }
 }

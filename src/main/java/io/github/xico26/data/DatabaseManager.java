@@ -1,0 +1,175 @@
+package io.github.xico26.data;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class DatabaseManager {
+    public static void initialize () {
+        try (
+                Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+                Statement stm = conn.createStatement()
+        ) {
+            // Funcionario
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Funcionario (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL,
+                        contacto VARCHAR(20) NOT NULL,
+                        cargo VARCHAR(30) NOT NULL,
+                        CONSTRAINT chk_cargo CHECK (cargo IN (
+                            'ADMINISTRADOR',
+                            'GESTOR_RESTAURANTE',
+                            'STAFF_COZINHA',
+                            'STAFF_BALCAO'
+                        ))
+                    );""");
+            // Alergenio
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Alergenio (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL UNIQUE
+                    );""");
+            // Ingrediente
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Ingrediente (
+                    id VARCHAR(50) NOT NULL PRIMARY KEY,
+                    nome VARCHAR(100) NOT NULL UNIQUE
+                    );""");
+            // Produto
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Produto (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        nome VARCHAR(100) NOT NULL,
+                        preco DECIMAL(5, 2) NOT NULL,
+                        peso INT NOT NULL,
+                        tipo VARCHAR(20) NOT NULL DEFAULT 'PRODUTO',
+                        CONSTRAINT chk_tipo CHECK (tipo IN (
+                            'PRODUTO',
+                            'MENU',
+                            'BEBIDA'
+                        ))
+                    );""");
+            // Menu
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Produto_Menu (
+                        menu_id VARCHAR(50),
+                        produto_id VARCHAR(50),
+                        PRIMARY KEY (menu_id, produto_id),
+                        FOREIGN KEY (menu_id) REFERENCES Produto(id) ON DELETE CASCADE,
+                        FOREIGN KEY (produto_id) REFERENCES Produto(id) ON DELETE CASCADE
+                    );""");
+            // AlergenioProduto
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Alergenio_Produto (
+                        produto_id VARCHAR(50),
+                        alergenio_id VARCHAR(50),
+                        PRIMARY KEY (produto_id, alergenio_id),
+                        FOREIGN KEY (produto_id) REFERENCES Produto(id) ON DELETE CASCADE,
+                        FOREIGN KEY (alergenio_id) REFERENCES Alergenio(id) ON DELETE CASCADE
+                    );""");
+            // IngredienteProduto
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Ingrediente_Produto (
+                        produto_id VARCHAR(50),
+                        ingrediente_id VARCHAR(50),
+                        quantidade INT NOT NULL,
+                        notas_ingrediente TEXT,
+                        PRIMARY KEY (produto_id, ingrediente_id),
+                        FOREIGN KEY (produto_id) REFERENCES Produto(id) ON DELETE CASCADE,
+                        FOREIGN KEY (ingrediente_id) REFERENCES Ingrediente(id) ON DELETE CASCADE
+                    );""");
+            // EstagioPreparacao
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Estagio_Preparacao (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        produto_id VARCHAR(50),
+                        nome VARCHAR(100),
+                        posto_trabalho VARCHAR(50),
+                        duracao_estimada INT,
+                        ingrediente_id VARCHAR(50),
+                        quantidade INT,
+                        FOREIGN KEY (produto_id) REFERENCES Produto(id) ON DELETE CASCADE,
+                        FOREIGN KEY (ingrediente_id) REFERENCES Ingrediente(id)
+                    );""");
+            // Pagamento
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Pagamento (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY, -- UUID
+                        valor DECIMAL(5, 2) NOT NULL,
+                        data_pagamento TIMESTAMPTZ NOT NULL,
+                        efetuado BOOLEAN DEFAULT FALSE,
+                        metodo VARCHAR(20) NOT NULL,
+                        CONSTRAINT chk_metodo CHECK (metodo IN ('DINHEIRO', 'MBWAY', 'CARTAO'))
+                    );""");
+            // Pedido
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Pedido (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        tempo_efetivo INT,
+                        nif_cliente VARCHAR(9),
+                        notas_pedido TEXT,
+                        data_pedido TIMESTAMPTZ NOT NULL,
+                        tipo_entrega VARCHAR(20) NOT NULL,
+                        estado_pedido VARCHAR(20) NOT NULL,
+                        pagamento_id VARCHAR(50),
+                        CONSTRAINT chk_entrega CHECK (tipo_entrega IN ('LOCAL', 'TAKE_AWAY')),
+                        CONSTRAINT chk_estado CHECK (estado_pedido IN ('EM_FILA', 'EM_PREPARACAO', 'EMBALAMENTO', 'EMPRATAMENTO', 'PRONTO')),
+                        FOREIGN KEY (pagamento_id) REFERENCES Pagamento(id) ON DELETE SET NULL
+                    );""");
+            // ProdutosPedido
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Produtos_Pedido (
+                        pedido_id VARCHAR(50),
+                        produto_id VARCHAR(50),
+                        quantidade INT NOT NULL DEFAULT 1,
+                        PRIMARY KEY (pedido_id, produto_id),
+                        FOREIGN KEY (pedido_id) REFERENCES Pedido(id) ON DELETE CASCADE,
+                        FOREIGN KEY (produto_id) REFERENCES Produto(id)
+                    );""");
+            // Restaurante
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Restaurante (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        localizacao VARCHAR(100),
+                        gestor_id VARCHAR(50),
+                        comunicados TEXT,
+                        FOREIGN KEY (gestor_id) REFERENCES Funcionario(id)
+                    );""");
+            // PostoTrabalho
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS PostoTrabalho (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        restaurante_id VARCHAR(50),
+                        funcionario_id VARCHAR(50),
+                        nome_posto VARCHAR(50),
+                        FOREIGN KEY (restaurante_id) REFERENCES Restaurante(id) ON DELETE CASCADE,
+                        FOREIGN KEY (funcionario_id) REFERENCES Funcionario(id) ON DELETE SET NULL
+                    );""");
+            // Armazem
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Armazem (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        restaurante_id VARCHAR(50) UNIQUE,
+                        FOREIGN KEY (restaurante_id) REFERENCES Restaurante(id) ON DELETE CASCADE
+                    );""");
+            // StockIngrediente
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS StockIngrediente (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        armazem_id VARCHAR(50),
+                        ingrediente_id VARCHAR(50),
+                        quantidade INT NOT NULL DEFAULT 0,
+                        FOREIGN KEY (armazem_id) REFERENCES Armazem(id) ON DELETE CASCADE,
+                        FOREIGN KEY (ingrediente_id) REFERENCES Ingrediente(id)
+                    );""");
+            stm.executeUpdate("ALTER TABLE Funcionario ADD COLUMN IF NOT EXISTS restaurante_id VARCHAR(50) REFERENCES Restaurante(id)");
+
+        } catch (SQLException e) {
+            // Erro a criar tabela...
+            e.printStackTrace();
+            throw new NullPointerException(e.getMessage());
+        }
+    }
+}

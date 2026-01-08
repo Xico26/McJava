@@ -10,4 +10,10 @@ public interface IGestProdutos {
     Produto getProduto (String id);
 
     List<Alergenio> getAlergenios (Produto p);
+
+    List<Produto> getProdutos ();
+
+    public List<Menu> getMenus();
+
+    public List<Bebida> getBebidas();
 }

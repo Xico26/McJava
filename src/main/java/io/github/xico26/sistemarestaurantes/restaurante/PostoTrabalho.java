@@ -1,17 +1,27 @@
 package io.github.xico26.sistemarestaurantes.restaurante;
 
+import io.github.xico26.sistemarestaurantes.pedidos.processamento.Tarefa;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class PostoTrabalho {
     private String id;
     private String funcionarioId;
+    private List<Tarefa> tarefas;
+    private String nome;
 
     public PostoTrabalho() {
         this.id = UUID.randomUUID().toString();
+        this.tarefas = new ArrayList<>();
     }
 
     public PostoTrabalho (PostoTrabalho pt) {
         this.id = pt.getId();
+        this.funcionarioId = pt.getFuncionarioId();
+        this.tarefas = new ArrayList<>(pt.getTarefas());
+        this.nome = pt.getNome();
     }
 
     public String getId() {
@@ -28,6 +38,22 @@ public class PostoTrabalho {
 
     public void setFuncionarioId(String funcionarioId) {
         this.funcionarioId = funcionarioId;
+    }
+
+    public List<Tarefa> getTarefas() {
+        return tarefas;
+    }
+
+    public void setTarefas(List<Tarefa> tarefas) {
+        this.tarefas = tarefas;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     @Override
