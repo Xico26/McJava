@@ -89,7 +89,8 @@ public class PedidoDAO implements Map<String, Pedido> {
                         p.setPagamento(getPagamentoPedido(conn, pagId));
                     }
 
-                    // Fetch associated Products
+                    p.setRestauranteId(rs.getString("restaurante_id"));
+
                     p.setProdutos(getProdutosDoPedido(conn, p.getId()));
                 }
             }
@@ -141,14 +142,15 @@ public class PedidoDAO implements Map<String, Pedido> {
     public Pedido put(String key, Pedido value) {
         Pedido res = this.get(key);
         String sqlPedido = """
-            INSERT INTO Pedido (id, nif_cliente, notas_pedido, data_pedido, tempo_efetivo, tipo_entrega, estado_pedido, pagamento_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO Pedido (id, nif_cliente, notas_pedido, data_pedido, tempo_efetivo, tipo_entrega, estado_pedido, pagamento_id, restaurante_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO UPDATE SET 
                 nif_cliente = EXCLUDED.nif_cliente,
                 notas_pedido = EXCLUDED.notas_pedido,
                 estado_pedido = EXCLUDED.estado_pedido,
                 tempo_efetivo = EXCLUDED.tempo_efetivo,
-                pagamento_id = EXCLUDED.pagamento_id;
+                pagamento_id = EXCLUDED.pagamento_id,
+                restaurante_id = EXCLUDED.restaurante_id;
             """;
 
         try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD)) {
@@ -167,6 +169,7 @@ public class PedidoDAO implements Map<String, Pedido> {
                 pstm.setString(6, value.getTipoEntrega().toString());
                 pstm.setString(7, value.getEstadoPedido().toString());
                 pstm.setString(8, value.getPagamento() != null ? value.getPagamento().getId() : null);
+                pstm.setString(9, value.getRestauranteId());
                 pstm.executeUpdate();
             }
 
@@ -264,5 +267,27 @@ public class PedidoDAO implements Map<String, Pedido> {
     @Override
     public Set<Entry<String, Pedido>> entrySet() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    public List<Pedido> getPedidosByRestaurante(String restauranteId) {
+        List<Pedido> res = new ArrayList<>();
+        String sql = "SELECT id FROM Pedido WHERE restaurante_id = ?";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
+
+            pstm.setString(1, restauranteId);
+
+            try (ResultSet rs = pstm.executeQuery()) {
+                while (rs.next()) {
+                    res.add(this.get(rs.getString("id")));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+        return res;
     }
 }

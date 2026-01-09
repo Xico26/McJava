@@ -1,6 +1,9 @@
 package io.github.xico26.sistemarestaurantes.pedidos.processamento;
 
+import java.util.UUID;
+
 public class Tarefa {
+    private String id;
     private String pedidoId;
     private String nome;
     private String postoTrabalho;
@@ -8,11 +11,29 @@ public class Tarefa {
     private EstadoTarefa estado;
 
     public Tarefa (String pedidoId, String nome, String postoTrabalho, String notas) {
+        this.id = UUID.randomUUID().toString();
         this.pedidoId = pedidoId;
         this.nome = nome;
         this.postoTrabalho = postoTrabalho;
         this.notas = notas;
         this.estado = EstadoTarefa.PENDENTE;
+    }
+
+    public Tarefa (Tarefa t) {
+        this.id = t.getId();
+        this.pedidoId = t.getPedidoId();
+        this.nome = t.getNome();
+        this.postoTrabalho = t.getPostoTrabalho();
+        this.notas = t.getNotas();
+        this.estado = t.getEstado();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getPedidoId() {
@@ -61,5 +82,34 @@ public class Tarefa {
 
     public void terminarTarefa () {
         this.estado = EstadoTarefa.CONCLUIDO;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode() * 5;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
+            return false;
+        }
+
+        Tarefa t = (Tarefa) obj;
+        return this.id.equals(t.getId());
+    }
+
+    @Override
+    protected Object clone() {
+        return new Tarefa(this);
+    }
+
+    @Override
+    public String toString() {
+        return "Tarefa " + this.nome;
     }
 }

@@ -2,6 +2,7 @@ package io.github.xico26.sistemarestaurantes.restaurante;
 
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
+import io.github.xico26.sistemarestaurantes.pedidos.processamento.Tarefa;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface IGestRestaurante {
 
     List<PostoTrabalho> getPostosTrabalho();
 
-    EstatisticasRestaurante getEstatisticasRestaurante(String funcionarioId);
+    EstatisticasRestaurante getEstatisticasRestaurante();
 
     List<Pedido> getPedidosAtuais();
 
@@ -29,4 +30,16 @@ public interface IGestRestaurante {
     void adicionarPedido(Pedido pedido);
 
     String getPostoTrabalhoFuncionario (String funcionarioId);
+
+    boolean isGestorRestaurante (String funcionarioId);
+
+    Restaurante getRestaurante ();
+
+    List<Tarefa> getTarefasPendentes(String postoTrabalhoId);
+
+    List<Tarefa> getTarefasPedido(String pedidoId);
+
+    void concluirTarefa(Tarefa tarefa);
+
+    void adicionaStockIngrediente(String ingredienteId, int quantidade);
 }

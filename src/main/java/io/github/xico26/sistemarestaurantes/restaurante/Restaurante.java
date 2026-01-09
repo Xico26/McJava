@@ -126,6 +126,10 @@ public class Restaurante {
         tarefas.add(tarefa);
     }
 
+    public void removeTarefas (String pedidoId) {
+        this.tarefas.remove(pedidoId);
+    }
+
     public String getPostoTrabalhoFuncionario (String funcionarioId) {
         for (PostoTrabalho p : this.postosTrabalho) {
             if (p.getFuncionarioId().equals(funcionarioId)) {
@@ -134,6 +138,10 @@ public class Restaurante {
         }
 
         return null;
+    }
+
+    public void adicionarStockIngrediente(String ingredienteId, int quantidade) {
+        this.getArmazem().adicionarStockIngrediente(ingredienteId, quantidade);
     }
 
     @Override

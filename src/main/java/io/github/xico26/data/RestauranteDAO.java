@@ -5,7 +5,6 @@ import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 import io.github.xico26.sistemarestaurantes.restaurante.Armazem;
 import io.github.xico26.sistemarestaurantes.restaurante.PostoTrabalho;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
-import io.github.xico26.sistemarestaurantes.restaurante.StockIngrediente;
 
 import java.sql.*;
 import java.util.*;
@@ -110,18 +109,15 @@ public class RestauranteDAO implements Map<String, Restaurante> {
         return a;
     }
 
-    private Map<String, StockIngrediente> getStock(Connection conn, String armId) throws SQLException {
-        Map<String, StockIngrediente> stock = new HashMap<>();
-        String sql = "SELECT * FROM StockIngrediente WHERE armazem_id = ?";
+    private Map<String, Integer> getStock(Connection conn, String armId) throws SQLException {
+        Map<String, Integer> stock = new HashMap<>();
+        String sql = "SELECT ingrediente_id, quantidade FROM StockIngrediente WHERE armazem_id = ?";
+
         try (PreparedStatement pstm = conn.prepareStatement(sql)) {
             pstm.setString(1, armId);
             try (ResultSet rs = pstm.executeQuery()) {
                 while (rs.next()) {
-                    Ingrediente i = IngredienteDAO.getInstance().get(rs.getString("ingrediente_id"));
-                    int qty = rs.getInt("quantidade");
-                    StockIngrediente si = new StockIngrediente(i, qty);
-                    si.setId(rs.getString("id"));
-                    stock.put(si.getId(), si);
+                    stock.put(rs.getString("ingrediente_id"), rs.getInt("quantidade"));
                 }
             }
         }
@@ -166,12 +162,15 @@ public class RestauranteDAO implements Map<String, Restaurante> {
             putPostos(conn, value.getId(), value.getPostosTrabalho());
 
             conn.commit();
-        } catch (SQLException e) { throw new RuntimeException(e); }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         return res;
     }
 
     private void putArmazem(Connection conn, String restId, Armazem arm) throws SQLException {
-        String sqlArm = "INSERT INTO Armazem (id, restaurante_id) VALUES (?, ?)";
+        String sqlArm = "INSERT INTO Armazem (id, restaurante_id) VALUES (?, ?) " +
+                "ON CONFLICT (id) DO UPDATE SET restaurante_id = EXCLUDED.restaurante_id";
         try (PreparedStatement pstm = conn.prepareStatement(sqlArm)) {
             pstm.setString(1, arm.getId());
             pstm.setString(2, restId);
@@ -183,13 +182,12 @@ public class RestauranteDAO implements Map<String, Restaurante> {
             del.executeUpdate();
         }
 
-        String sqlStock = "INSERT INTO StockIngrediente (id, armazem_id, ingrediente_id, quantidade) VALUES (?, ?, ?, ?)";
+        String sqlStock = "INSERT INTO StockIngrediente (armazem_id, ingrediente_id, quantidade) VALUES (?, ?, ?)";
         try (PreparedStatement pstm = conn.prepareStatement(sqlStock)) {
-            for (StockIngrediente s : arm.getInventario().values()) {
-                pstm.setString(1, s.getId());
-                pstm.setString(2, arm.getId());
-                pstm.setString(3, s.getIngrediente().getId());
-                pstm.setInt(4, s.getQuantidade());
+            for (Map.Entry<String, Integer> entry : arm.getInventario().entrySet()) {
+                pstm.setString(1, arm.getId());
+                pstm.setString(2, entry.getKey());
+                pstm.setInt(3, entry.getValue());
                 pstm.executeUpdate();
             }
         }

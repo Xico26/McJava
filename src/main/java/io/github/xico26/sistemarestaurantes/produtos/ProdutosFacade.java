@@ -42,4 +42,9 @@ public class ProdutosFacade implements IGestProdutos {
     public List<Bebida> getBebidas() {
         return new ArrayList<>(this.produtos.values()).stream().filter(produto -> produto instanceof Bebida).map(produto -> (Bebida) produto).collect(Collectors.toList());
     }
+
+    @Override
+    public void adicionarProduto(Produto produto) {
+        this.produtos.put(produto.getId(), produto);
+    }
 }

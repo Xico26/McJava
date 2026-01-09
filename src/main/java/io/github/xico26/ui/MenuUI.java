@@ -182,7 +182,7 @@ public class MenuUI {
             System.out.print(" - ");
             System.out.println(this.disponivel.get(i).validate()?this.opcoes.get(i):"---");
         }
-        System.out.println("0 - Sair");
+        System.out.println("0 - Voltar");
     }
 
     /** Ler uma opção válida */

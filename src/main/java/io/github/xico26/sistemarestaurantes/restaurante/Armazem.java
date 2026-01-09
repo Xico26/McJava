@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public class Armazem {
     private String id;
-    private Map<String,StockIngrediente> inventario;
+    private Map<String,Integer> inventario;
 
     public Armazem() {
         this.id = UUID.randomUUID().toString();
@@ -23,19 +23,19 @@ public class Armazem {
         this.id = id;
     }
 
-    public Map<String, StockIngrediente> getInventario() {
+    public Map<String, Integer> getInventario() {
         return new HashMap<>(inventario);
     }
 
-    public void setInventario(Map<String, StockIngrediente> inventario) {
+    public void setInventario(Map<String, Integer> inventario) {
         this.inventario = new HashMap<>(inventario);
     }
 
-    public void adicionarIngrediente (Ingrediente ingrediente, int quantidade) {
-        this.inventario.put(ingrediente.getNome(), new StockIngrediente(ingrediente, quantidade));
+    public void adicionarStockIngrediente(String ingredienteId, int quantidade) {
+        this.inventario.merge(ingredienteId, quantidade, Integer::sum);
     }
 
-    public boolean temStockIngrediente (String nomeIngrediente, int quantidade) {
-        return this.inventario.get(nomeIngrediente).getQuantidade() >= quantidade;
+    public boolean temStockIngrediente (String ingredienteId, int quantidade) {
+        return this.inventario.getOrDefault(ingredienteId, 0) >= quantidade;
     }
 }

@@ -4,6 +4,7 @@ import io.github.xico26.sistemarestaurantes.ISistemaRestaurantes;
 import io.github.xico26.sistemarestaurantes.ingredientes.Alergenio;
 import io.github.xico26.sistemarestaurantes.pedidos.MetodoPagamento;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
+import io.github.xico26.sistemarestaurantes.pedidos.TipoEntrega;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.produtos.Menu;
 
@@ -46,35 +47,33 @@ public class Kiosk {
      * MenuUI Principal
      */
     private void menuPrincipal() {
-        MenuUI menu = null;
+        MenuUI menu = new MenuUI("Selecione uma opção", new String[]{
+                "Começar pedido com Menu",
+                "Construir pedido Item a Item",
+                "Visualizar pedido",
+                "Editar pedido",
+                "Finalizar pedido",
+        });
 
-        if (this.pedidoAtual == null) {
-            menu = new MenuUI("Selecione como deseja iniciar o seu pedido", new String[]{
-                    "Começar com MenuUI",
-                    "Construir Item a Item",
-            });
+        menu.setPreCondition(1, () -> this.pedidoAtual == null && this.sistemaRestaurantes.existemMenus(restauranteId));
+        menu.setPreCondition(2, () -> this.pedidoAtual == null && this.sistemaRestaurantes.existemProdutos(restauranteId));
+        menu.setPreCondition(3, () -> this.pedidoAtual != null);
+        menu.setPreCondition(4, () -> this.pedidoAtual != null);
+        menu.setPreCondition(5, () -> this.pedidoAtual != null);
 
+        menu.setHandler(1, () -> {
             this.pedidoAtual = new Pedido();
-
-            // Registar pré-condições das transições
-            menu.setPreCondition(1, ()->this.sistemaRestaurantes.existemMenus(restauranteId));
-            menu.setPreCondition(2, ()->this.sistemaRestaurantes.existemProdutos(restauranteId));
-
-            // Registar os handlers das transições
-            menu.setHandler(1, this::selecionarMenu);
-            menu.setHandler(2, this::selecionarItem);
-        } else {
-            menu = new MenuUI("Selecione uma opção:", new String[]{
-                    "Visualizar pedido",
-                    "Editar pedido",
-                    "Finalizar pedido",
-            });
-
-            menu.setHandler(1, this::visualizarPedido);
-            menu.setHandler(2, this::selecionarItem);
-            menu.setHandler(3, this::finalizarPedido);
-        }
-
+            this.pedidoAtual.setRestauranteId(restauranteId);
+            selecionarMenu();
+        });
+        menu.setHandler(2, () -> {
+            this.pedidoAtual = new Pedido();
+            this.pedidoAtual.setRestauranteId(restauranteId);
+            selecionarItem();
+        });
+        menu.setHandler(3, this::visualizarPedido);
+        menu.setHandler(4, this::selecionarItem);
+        menu.setHandler(5, this::menuFinalizarPedidoInicial);
 
         menu.run();
     }
@@ -129,7 +128,15 @@ public class Kiosk {
         for (int i = 0; i < menusFiltrados.size(); i++) {
             int index = i;
             menuMenus.setHandler(index+1,() -> {
-                this.pedidoAtual.adicionarProduto(menusFiltrados.get(index));
+                if (!this.pedidoAtual.getProdutos().contains(menusFiltrados.get(index))) {
+                    this.pedidoAtual.adicionarProduto(menusFiltrados.get(index));
+                    System.out.println("Menu adicionado com sucesso! Lista de produtos atualizada:");
+                    for (Produto produto : this.pedidoAtual.getProdutos()) {
+                        System.out.println(produto);
+                    }
+                } else {
+                    System.out.println("Menu já adicionado!");
+                }
             });
         }
 
@@ -157,6 +164,8 @@ public class Kiosk {
                     produtosFiltrados.add(produto);
                 }
             }
+        } else {
+            produtosFiltrados.addAll(produtos);
         }
 
         if (produtosFiltrados.isEmpty()) {
@@ -168,7 +177,17 @@ public class Kiosk {
         MenuUI menuProdutos = new MenuUI("Produtos disponíveis", nomesProdutos);
         for (int i = 0; i < produtosFiltrados.size(); i++) {
             int index = i;
-            menuProdutos.setHandler(index+1,() -> this.pedidoAtual.adicionarProduto(produtosFiltrados.get(index)));
+            menuProdutos.setHandler(index+1,() -> {
+                if (!this.pedidoAtual.getProdutos().contains(produtosFiltrados.get(index))) {
+                    this.pedidoAtual.adicionarProduto(produtosFiltrados.get(index));
+                    System.out.println("Produto adicionado com sucesso! Lista de produtos atualizada:");
+                    for (Produto produto : this.pedidoAtual.getProdutos()) {
+                        System.out.println(produto);
+                    }
+                } else {
+                    System.out.println("Produto já adicionado!");
+                }
+            });
         }
 
         menuProdutos.run();
@@ -185,7 +204,7 @@ public class Kiosk {
         System.out.println("Valor total: " + this.pedidoAtual.getPreco() + "€");
     }
 
-    private void finalizarPedido() {
+    private void menuFinalizarPedidoInicial() {
         System.out.println("FINALIZAR PEDIDO");
 
         MenuUI menuNotas = new MenuUI ("Deseja adicionar notas ao seu pedido?", new String[]{
@@ -197,10 +216,14 @@ public class Kiosk {
             System.out.println("Introduza a nota a adicionar:");
             String nota = scanner.nextLine();
             this.pedidoAtual.setNotasPedido(nota);
+            menuPagamento();
         });
+        menuNotas.setHandler(2, this::menuPagamento);
 
-        menuNotas.run();
+        menuNotas.runOnce();
+    }
 
+    private void menuPagamento() {
         System.out.println("TOTAL A PAGAR: " + this.pedidoAtual.getPreco() + "€");
         MenuUI menuPagamento = new MenuUI("Selecione um método de pagamento", new String[]{
                 "Dinheiro",
@@ -208,13 +231,44 @@ public class Kiosk {
                 "MBWay"
         });
 
-        menuPagamento.setHandler(1, () -> this.pedidoAtual.setMetodoPagamento(MetodoPagamento.DINHEIRO));
-        menuPagamento.setHandler(2, () -> this.pedidoAtual.setMetodoPagamento(MetodoPagamento.CARTAO));
-        menuPagamento.setHandler(3, () -> this.pedidoAtual.setMetodoPagamento(MetodoPagamento.MBWAY));
+        menuPagamento.setHandler(1, () -> {
+            this.pedidoAtual.setMetodoPagamento(MetodoPagamento.DINHEIRO);
+            menuSelecionarEntrega();
+        });
+        menuPagamento.setHandler(2, () -> {
+            this.pedidoAtual.setMetodoPagamento(MetodoPagamento.CARTAO);
+            menuSelecionarEntrega();
+        });
+        menuPagamento.setHandler(3, () -> {
+            this.pedidoAtual.setMetodoPagamento(MetodoPagamento.MBWAY);
+            menuSelecionarEntrega();
+        });
 
-        menuPagamento.run();
+        menuPagamento.runOnce();
+    }
 
+    private void menuSelecionarEntrega() {
+        System.out.println("TOTAL A PAGAR: " + this.pedidoAtual.getPreco() + "€");
+        MenuUI menuEntrega = new MenuUI("Selecione uma opção", new String[]{
+                "Comer no restaurante",
+                "Levar para casa",
+        });
+
+        menuEntrega.setHandler(1, () -> {
+            this.pedidoAtual.setTipoEntrega(TipoEntrega.LOCAL);
+            finalizarPedidoUI();
+        });
+        menuEntrega.setHandler(2, () -> {
+            this.pedidoAtual.setTipoEntrega(TipoEntrega.TAKE_AWAY);
+            finalizarPedidoUI();
+        });
+
+        menuEntrega.runOnce();
+    }
+
+    private void finalizarPedidoUI () {
         String nif = null;
+        scanner.nextLine();
         while (nif == null) {
             System.out.println("Introduza o seu NIF:");
             nif = scanner.nextLine();
@@ -227,6 +281,8 @@ public class Kiosk {
         this.pedidoAtual.setNifCliente(nif);
 
         System.out.println("Obrigado pelo seu pedido!");
+        visualizarPedido();
+
         System.out.println(this.pedidoAtual);
 
         this.sistemaRestaurantes.finalizarPedido(this.pedidoAtual, this.restauranteId);

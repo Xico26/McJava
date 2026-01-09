@@ -3,6 +3,7 @@ package io.github.xico26.sistemarestaurantes.pedidos;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,9 +23,10 @@ public class Pedido {
     private Pagamento pagamento;
     private TipoEntrega tipoEntrega;
     private EstadoPedido estadoPedido;
+    private String restauranteId;
     LocalDateTime dataPedido;
 
-    public Pedido (String nifCliente, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega) {
+    public Pedido (String nifCliente, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega, String restauranteId) {
         this.id = UUID.randomUUID().toString();
         this.numero = numPedidos;
         this.nifCliente = nifCliente;
@@ -34,6 +36,7 @@ public class Pedido {
         this.tipoEntrega = tipoEntrega;
         this.estadoPedido = EM_PREPARACAO;
         this.dataPedido = LocalDateTime.now();
+        this.restauranteId = restauranteId;
 
         numPedidos++;
     }
@@ -48,6 +51,7 @@ public class Pedido {
         this.tipoEntrega = null;
         this.estadoPedido = null;
         this.dataPedido = LocalDateTime.now();
+        this.restauranteId = null;
 
         numPedidos++;
     }
@@ -65,6 +69,7 @@ public class Pedido {
         this.tipoEntrega = pedido.getTipoEntrega();
         this.estadoPedido = pedido.getEstadoPedido();
         this.dataPedido = pedido.getDataPedido();
+        this.restauranteId = pedido.getRestauranteId();
     }
 
     public String getId() {
@@ -163,6 +168,18 @@ public class Pedido {
         this.dataPedido = dataPedido;
     }
 
+    public String getRestauranteId() {
+        return restauranteId;
+    }
+
+    public void setRestauranteId(String restauranteId) {
+        this.restauranteId = restauranteId;
+    }
+
+    public double getValor() {
+        return this.pagamento.getValor();
+    }
+
     public void pagarPedido() {
     }
 
@@ -177,6 +194,7 @@ public class Pedido {
 
     public void setMetodoPagamento (MetodoPagamento metodoPagamento) {
         this.pagamento.setMetodoPagamento(metodoPagamento);
+        this.pagamento.setEfetuado(true);
     }
 
     @Override

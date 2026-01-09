@@ -55,6 +55,16 @@ public class Produto {
         this.estagiosPreparacao = new ArrayList<>();
     }
 
+    public Produto (String nome, double preco, int peso) {
+        this.id = UUID.randomUUID().toString();
+        this.nome = nome;
+        this.preco = preco;
+        this.peso = peso;
+        this.alergenios = new ArrayList<>();
+        this.ingredientes = new ArrayList<>();
+        this.estagiosPreparacao = new ArrayList<>();
+    }
+
     public String getId() {
         return id;
     }

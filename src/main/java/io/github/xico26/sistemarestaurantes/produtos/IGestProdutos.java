@@ -16,4 +16,6 @@ public interface IGestProdutos {
     public List<Menu> getMenus();
 
     public List<Bebida> getBebidas();
+
+    void adicionarProduto (Produto produto);
 }

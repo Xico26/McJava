@@ -23,8 +23,7 @@ public class DatabaseManager {
                         CONSTRAINT chk_cargo CHECK (cargo IN (
                             'ADMINISTRADOR',
                             'GESTOR_RESTAURANTE',
-                            'STAFF_COZINHA',
-                            'STAFF_BALCAO'
+                            'STAFF_RESTAURANTE'
                         ))
                     );""");
             // Alergenio
@@ -77,7 +76,6 @@ public class DatabaseManager {
                         produto_id VARCHAR(50),
                         ingrediente_id VARCHAR(50),
                         quantidade INT NOT NULL,
-                        notas_ingrediente TEXT,
                         PRIMARY KEY (produto_id, ingrediente_id),
                         FOREIGN KEY (produto_id) REFERENCES Produto(id) ON DELETE CASCADE,
                         FOREIGN KEY (ingrediente_id) REFERENCES Ingrediente(id) ON DELETE CASCADE
@@ -105,6 +103,15 @@ public class DatabaseManager {
                         metodo VARCHAR(20) NOT NULL,
                         CONSTRAINT chk_metodo CHECK (metodo IN ('DINHEIRO', 'MBWAY', 'CARTAO'))
                     );""");
+            // Restaurante
+            stm.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS Restaurante (
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
+                        localizacao VARCHAR(100),
+                        gestor_id VARCHAR(50),
+                        comunicados TEXT,
+                        FOREIGN KEY (gestor_id) REFERENCES Funcionario(id)
+                    );""");
             // Pedido
             stm.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS Pedido (
@@ -116,9 +123,11 @@ public class DatabaseManager {
                         tipo_entrega VARCHAR(20) NOT NULL,
                         estado_pedido VARCHAR(20) NOT NULL,
                         pagamento_id VARCHAR(50),
+                        restaurante_id VARCHAR(50),
                         CONSTRAINT chk_entrega CHECK (tipo_entrega IN ('LOCAL', 'TAKE_AWAY')),
                         CONSTRAINT chk_estado CHECK (estado_pedido IN ('EM_FILA', 'EM_PREPARACAO', 'EMBALAMENTO', 'EMPRATAMENTO', 'PRONTO')),
-                        FOREIGN KEY (pagamento_id) REFERENCES Pagamento(id) ON DELETE SET NULL
+                        FOREIGN KEY (pagamento_id) REFERENCES Pagamento(id) ON DELETE SET NULL,
+                        FOREIGN KEY (restaurante_id) REFERENCES Restaurante(id) ON DELETE CASCADE
                     );""");
             // ProdutosPedido
             stm.executeUpdate("""
@@ -129,15 +138,6 @@ public class DatabaseManager {
                         PRIMARY KEY (pedido_id, produto_id),
                         FOREIGN KEY (pedido_id) REFERENCES Pedido(id) ON DELETE CASCADE,
                         FOREIGN KEY (produto_id) REFERENCES Produto(id)
-                    );""");
-            // Restaurante
-            stm.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS Restaurante (
-                        id VARCHAR(50) NOT NULL PRIMARY KEY,
-                        localizacao VARCHAR(100),
-                        gestor_id VARCHAR(50),
-                        comunicados TEXT,
-                        FOREIGN KEY (gestor_id) REFERENCES Funcionario(id)
                     );""");
             // PostoTrabalho
             stm.executeUpdate("""
@@ -159,10 +159,10 @@ public class DatabaseManager {
             // StockIngrediente
             stm.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS StockIngrediente (
-                        id VARCHAR(50) NOT NULL PRIMARY KEY,
-                        armazem_id VARCHAR(50),
-                        ingrediente_id VARCHAR(50),
+                        armazem_id VARCHAR(50) NOT NULL,
+                        ingrediente_id VARCHAR(50) NOT NULL,
                         quantidade INT NOT NULL DEFAULT 0,
+                        PRIMARY KEY (armazem_id, ingrediente_id),
                         FOREIGN KEY (armazem_id) REFERENCES Armazem(id) ON DELETE CASCADE,
                         FOREIGN KEY (ingrediente_id) REFERENCES Ingrediente(id)
                     );""");

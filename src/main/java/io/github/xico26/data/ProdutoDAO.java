@@ -224,7 +224,7 @@ public class ProdutoDAO implements Map<String, Produto> {
                 while (rs.next()) {
                     Ingrediente ing = IngredienteDAO.getInstance().get(rs.getString("ingrediente_id"));
                     int qtd = rs.getInt("quantidade");
-                    list.add(new IngredienteProduto(qtd, rs.getString("notas_ingrediente"), ing));
+                    list.add(new IngredienteProduto(qtd, ing));
                 }
             }
         }
@@ -327,5 +327,22 @@ public class ProdutoDAO implements Map<String, Produto> {
     @Override
     public Set<Entry<String, Produto>> entrySet() {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    public List<Produto> getTodos() {
+        List<Produto> lista = new ArrayList<>();
+        String sql = "SELECT id FROM Produto";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql);
+             ResultSet rs = pstm.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(this.get(rs.getString("id")));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return lista;
     }
 }

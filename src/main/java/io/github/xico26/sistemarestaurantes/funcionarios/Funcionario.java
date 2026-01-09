@@ -35,11 +35,8 @@ public class Funcionario {
             case "GESTOR_RESTAURANTE":
                 this.cargo = CargoFuncionario.GESTOR_RESTAURANTE;
                 break;
-            case "STAFF_COZINHA":
-                this.cargo = CargoFuncionario.STAFF_COZINHA;
-                break;
-            case "STAFF_BALCAO":
-                this.cargo = CargoFuncionario.STAFF_BALCAO;
+            case "STAFF_RESTAURANTE":
+                this.cargo = CargoFuncionario.STAFF_RESTAURANTE;
                 break;
         }
     }

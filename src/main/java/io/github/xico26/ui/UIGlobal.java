@@ -73,7 +73,7 @@ public class UIGlobal {
         for (int i = 0; i < restaurantes.size(); i++) {
             int index = i;
             menuRestaurantes.setHandler(index+1, () -> {
-                Kiosk kiosk = new Kiosk (this.sistemaRestaurantes, restaurantes.get(index + 1).getId());
+                Kiosk kiosk = new Kiosk (this.sistemaRestaurantes, restaurantes.get(index).getId());
                 kiosk.run();
             });
         }
