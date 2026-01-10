@@ -23,6 +23,8 @@ public class EstagioPreparacao {
         this.nome = ep.getNome();
         this.duracao = ep.getDuracao();
         this.postoTrabalho = ep.getPostoTrabalho();
+        this.ingredienteId = ep.getIngredienteId();
+        this.quantidade = ep.getQuantidade();
     }
 
     public String getId() {
@@ -93,7 +95,7 @@ public class EstagioPreparacao {
     }
 
     @Override
-    protected Object clone() throws CloneNotSupportedException {
+    protected Object clone() {
         return new EstagioPreparacao(this);
     }
 

@@ -3,23 +3,19 @@ package io.github.xico26.sistemarestaurantes.restaurante;
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
 import io.github.xico26.sistemarestaurantes.pedidos.processamento.Tarefa;
+import io.github.xico26.sistemarestaurantes.produtos.Menu;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.util.List;
-import java.util.Map;
 
 public interface IGestRestaurante {
-    Map<String, Funcionario> getFuncionarios();
-
-    boolean verificarStockIngrediente(String ingredienteId);
+    List<Funcionario> getFuncionarios();
 
     List<PostoTrabalho> getPostosTrabalho();
 
     EstatisticasRestaurante getEstatisticasRestaurante();
 
     List<Pedido> getPedidosAtuais();
-
-    void atribuirPedido (Pedido p, PostoTrabalho pt);
 
     boolean existemMenus ();
 
@@ -39,7 +35,21 @@ public interface IGestRestaurante {
 
     List<Tarefa> getTarefasPedido(String pedidoId);
 
-    void concluirTarefa(Tarefa tarefa);
+    boolean concluirTarefa(Tarefa tarefa);
 
     void adicionaStockIngrediente(String ingredienteId, int quantidade);
+
+    void atribuiPostoTrabalho(String funcionarioId, String postoTrabalhoId);
+
+    void enviaComunicado(String msg);
+
+    String getComunicado();
+
+    void atrasaPedido(String pedidoId);
+
+    List<Produto> filtrarProdutosDisponiveis(List<Produto> produtos);
+
+    List<Menu> filtrarMenusDisponiveis(List<Menu> menus);
+
+    Pedido getPedido(String pedidoId);
 }

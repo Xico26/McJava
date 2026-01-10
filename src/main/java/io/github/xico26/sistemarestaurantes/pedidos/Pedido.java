@@ -3,15 +3,12 @@ package io.github.xico26.sistemarestaurantes.pedidos;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import static io.github.xico26.sistemarestaurantes.pedidos.EstadoPedido.EM_PREPARACAO;
 
 public class Pedido {
-    private static int numPedidos = 0;
+    private static int numPedidos = 1;
     private String id;
     private int numero;
     private int posicaoOrdem;
@@ -19,19 +16,19 @@ public class Pedido {
     private int tempoEfetivo;
     private String nifCliente;
     private String notasPedido;
-    private List<Produto> produtos;
+    private Map<String,Integer> produtos;
     private Pagamento pagamento;
     private TipoEntrega tipoEntrega;
     private EstadoPedido estadoPedido;
     private String restauranteId;
     LocalDateTime dataPedido;
 
-    public Pedido (String nifCliente, String notasPedido, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega, String restauranteId) {
+    public Pedido (String nifCliente, String notasPedido, Map<String,Integer> produtos, Pagamento pagamento, TipoEntrega tipoEntrega, String restauranteId) {
         this.id = UUID.randomUUID().toString();
         this.numero = numPedidos;
         this.nifCliente = nifCliente;
         this.notasPedido = notasPedido;
-        this.produtos = new ArrayList<>(produtos);
+        this.produtos = new HashMap<>(produtos);
         this.pagamento = pagamento;
         this.tipoEntrega = tipoEntrega;
         this.estadoPedido = EM_PREPARACAO;
@@ -46,7 +43,7 @@ public class Pedido {
         this.numero = numPedidos;
         this.nifCliente = "";
         this.notasPedido = "";
-        this.produtos = new ArrayList<>();
+        this.produtos = new HashMap<>();
         this.pagamento = new Pagamento(0, null);
         this.tipoEntrega = null;
         this.estadoPedido = null;
@@ -64,7 +61,7 @@ public class Pedido {
         this.tempoEfetivo = pedido.getTempoEfetivo();
         this.nifCliente = pedido.getNifCliente();
         this.notasPedido = pedido.getNotasPedido();
-        this.produtos = new ArrayList<>(pedido.getProdutos());
+        this.produtos = new HashMap<>(pedido.getProdutos());
         this.pagamento = pedido.getPagamento();
         this.tipoEntrega = pedido.getTipoEntrega();
         this.estadoPedido = pedido.getEstadoPedido();
@@ -128,12 +125,12 @@ public class Pedido {
         this.notasPedido = notasPedido;
     }
 
-    public List<Produto> getProdutos() {
-        return produtos;
+    public Map<String,Integer> getProdutos() {
+        return new HashMap<>(produtos);
     }
 
-    public void setProdutos(List<Produto> produtos) {
-        this.produtos = produtos;
+    public void setProdutos(Map<String,Integer> produtos) {
+        this.produtos = new HashMap<>(produtos);
     }
 
     public Pagamento getPagamento() {
@@ -176,15 +173,8 @@ public class Pedido {
         this.restauranteId = restauranteId;
     }
 
-    public double getValor() {
-        return this.pagamento.getValor();
-    }
-
-    public void pagarPedido() {
-    }
-
-    public void adicionarProduto (Produto produto) {
-        this.produtos.add(produto);
+    public void adicionarProduto (Produto produto, int qtd) {
+        this.produtos.merge(produto.getId(), qtd, Integer::sum);
         this.pagamento.aumentaTotal(produto.getPreco());
     }
 

@@ -1,11 +1,11 @@
 package io.github.xico26.sistemarestaurantes.produtos;
 
 import io.github.xico26.sistemarestaurantes.ingredientes.Alergenio;
-import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 public class Menu extends Produto {
     private List<Produto> produtos;
@@ -13,9 +13,6 @@ public class Menu extends Produto {
     public Menu (String nome, double preco, int peso, List<Alergenio> alergenios, List<Produto> produtos) {
         super(nome, preco, peso, alergenios);
         this.produtos = new ArrayList<>(produtos);
-        this.setEstagiosPreparacao(new ArrayList<>(getTodosEstagios()));
-        this.setAlergenios(new ArrayList<>(getTodosAlergenios()));
-        this.setIngredientes(new ArrayList<>(getTodosIngredientes()));
     }
 
     public Menu () {
@@ -23,7 +20,25 @@ public class Menu extends Produto {
         this.produtos = new ArrayList<>();
     }
 
-    public List<EstagioPreparacao> getTodosEstagios () {
+    @Override
+    public int getPeso() {
+        return this.produtos.stream()
+                .mapToInt(Produto::getPeso)
+                .sum();
+    }
+
+    @Override
+    public List<Alergenio> getAlergenios() {
+        Set<Alergenio> alergenios = new HashSet<>();
+        for (Produto p: this.produtos) {
+            alergenios.addAll(p.getAlergenios());
+        }
+
+        return new ArrayList<>(alergenios);
+    }
+
+    @Override
+    public List<EstagioPreparacao> getEstagiosPreparacao() {
         List<EstagioPreparacao> estagios = new ArrayList<>();
         for (Produto p: this.produtos) {
             estagios.addAll(p.getEstagiosPreparacao());
@@ -32,16 +47,8 @@ public class Menu extends Produto {
         return estagios;
     }
 
-    public List<Alergenio> getTodosAlergenios () {
-        List<Alergenio> alergenios = new ArrayList<>();
-        for (Produto p: this.produtos) {
-            alergenios.addAll(p.getAlergenios());
-        }
-
-        return alergenios;
-    }
-
-    public List<IngredienteProduto> getTodosIngredientes () {
+    @Override
+    public List<IngredienteProduto> getIngredientes() {
         List<IngredienteProduto> ingredientes = new ArrayList<>();
         for (Produto p: this.produtos) {
             ingredientes.addAll(p.getIngredientes());

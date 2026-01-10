@@ -17,6 +17,12 @@ public class PostoTrabalho {
         this.tarefas = new ArrayList<>();
     }
 
+    public PostoTrabalho (String nome) {
+        this.id = UUID.randomUUID().toString();
+        this.nome = nome;
+        this.tarefas = new ArrayList<>();
+    }
+
     public PostoTrabalho (PostoTrabalho pt) {
         this.id = pt.getId();
         this.funcionarioId = pt.getFuncionarioId();
@@ -82,6 +88,6 @@ public class PostoTrabalho {
 
     @Override
     public String toString() {
-        return super.toString();
+        return "Posto Trabalho - " + this.getNome();
     }
 }

@@ -96,9 +96,9 @@ public class DatabaseManager {
             // Pagamento
             stm.executeUpdate("""
                     CREATE TABLE IF NOT EXISTS Pagamento (
-                        id VARCHAR(50) NOT NULL PRIMARY KEY, -- UUID
+                        id VARCHAR(50) NOT NULL PRIMARY KEY,
                         valor DECIMAL(5, 2) NOT NULL,
-                        data_pagamento TIMESTAMPTZ NOT NULL,
+                        data_pagamento TIMESTAMP NOT NULL,
                         efetuado BOOLEAN DEFAULT FALSE,
                         metodo VARCHAR(20) NOT NULL,
                         CONSTRAINT chk_metodo CHECK (metodo IN ('DINHEIRO', 'MBWAY', 'CARTAO'))
@@ -119,13 +119,13 @@ public class DatabaseManager {
                         tempo_efetivo INT,
                         nif_cliente VARCHAR(9),
                         notas_pedido TEXT,
-                        data_pedido TIMESTAMPTZ NOT NULL,
+                        data_pedido TIMESTAMP NOT NULL,
                         tipo_entrega VARCHAR(20) NOT NULL,
                         estado_pedido VARCHAR(20) NOT NULL,
                         pagamento_id VARCHAR(50),
                         restaurante_id VARCHAR(50),
                         CONSTRAINT chk_entrega CHECK (tipo_entrega IN ('LOCAL', 'TAKE_AWAY')),
-                        CONSTRAINT chk_estado CHECK (estado_pedido IN ('EM_FILA', 'EM_PREPARACAO', 'EMBALAMENTO', 'EMPRATAMENTO', 'PRONTO')),
+                        CONSTRAINT chk_estado CHECK (estado_pedido IN ('EM_FILA', 'EM_PREPARACAO', 'PRONTO')),
                         FOREIGN KEY (pagamento_id) REFERENCES Pagamento(id) ON DELETE SET NULL,
                         FOREIGN KEY (restaurante_id) REFERENCES Restaurante(id) ON DELETE CASCADE
                     );""");

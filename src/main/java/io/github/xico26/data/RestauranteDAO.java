@@ -1,7 +1,6 @@
 package io.github.xico26.data;
 
 import io.github.xico26.sistemarestaurantes.funcionarios.Funcionario;
-import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 import io.github.xico26.sistemarestaurantes.restaurante.Armazem;
 import io.github.xico26.sistemarestaurantes.restaurante.PostoTrabalho;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
@@ -124,7 +123,7 @@ public class RestauranteDAO implements Map<String, Restaurante> {
         return stock;
     }
 
-    private List<PostoTrabalho> getPostos(Connection conn, String restId) throws SQLException {
+    public List<PostoTrabalho> getPostos(Connection conn, String restId) throws SQLException {
         List<PostoTrabalho> list = new ArrayList<>();
         String sql = "SELECT * FROM PostoTrabalho WHERE restaurante_id = ?";
         try (PreparedStatement pstm = conn.prepareStatement(sql)) {
@@ -134,6 +133,7 @@ public class RestauranteDAO implements Map<String, Restaurante> {
                     PostoTrabalho pt = new PostoTrabalho();
                     pt.setId(rs.getString("id"));
                     pt.setFuncionarioId(rs.getString("funcionario_id"));
+                    pt.setNome(rs.getString("nome_posto"));
                     list.add(pt);
                 }
             }
@@ -204,7 +204,7 @@ public class RestauranteDAO implements Map<String, Restaurante> {
                 pstm.setString(1, pt.getId());
                 pstm.setString(2, restId);
                 pstm.setString(3, pt.getFuncionarioId());
-                pstm.setString(4, pt.getNome()); // Or pt.getNome() if you have it
+                pstm.setString(4, pt.getNome());
                 pstm.executeUpdate();
             }
         }
@@ -285,7 +285,7 @@ public class RestauranteDAO implements Map<String, Restaurante> {
         return entries;
     }
 
-    public Map<String, Funcionario> getFuncionariosRestaurante (String restauranteId) throws SQLException {
+    public Map<String, Funcionario> getFuncionariosRestaurante (String restauranteId) {
         Map<String, Funcionario> res = new HashMap<>();
         String sql = "SELECT * FROM Funcionario WHERE restaurante_id=?";
         try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
@@ -305,5 +305,48 @@ public class RestauranteDAO implements Map<String, Restaurante> {
         }
 
         return res;
+    }
+
+    public List<PostoTrabalho> getPostosTrabalhoRestaurante (String restauranteId) {
+        List<PostoTrabalho> list = new ArrayList<>();
+        String sql = "SELECT * FROM PostoTrabalho WHERE restaurante_id = ?";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
+            pstm.setString(1, restauranteId);
+            try (ResultSet rs = pstm.executeQuery()) {
+                while (rs.next()) {
+                    PostoTrabalho pt = new PostoTrabalho();
+                    pt.setId(rs.getString("id"));
+                    pt.setFuncionarioId(rs.getString("funcionario_id"));
+                    pt.setNome(rs.getString("nome_posto"));
+                    list.add(pt);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return list;
+    }
+
+    public void updateFuncionarioPostoTrabalho(String postoId, String funcionarioId) {
+        String sql = "UPDATE PostoTrabalho SET funcionario_id = ? WHERE id = ?";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
+
+            if (funcionarioId == null) {
+                pstm.setNull(1, java.sql.Types.VARCHAR);
+            } else {
+                pstm.setString(1, funcionarioId);
+            }
+
+            pstm.setString(2, postoId);
+            pstm.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -40,5 +40,4 @@ public class IngredientesFacade implements IGestIngredientes {
     public List<Alergenio> getAlergenios() {
         return new ArrayList<>(this.alergenios.values());
     }
-
 }

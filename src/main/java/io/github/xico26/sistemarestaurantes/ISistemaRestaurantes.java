@@ -8,18 +8,12 @@ import io.github.xico26.sistemarestaurantes.pedidos.processamento.Tarefa;
 import io.github.xico26.sistemarestaurantes.produtos.Menu;
 import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.restaurante.EstatisticasRestaurante;
+import io.github.xico26.sistemarestaurantes.restaurante.PostoTrabalho;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
-import io.github.xico26.ui.MenuUI;
 
 import java.util.List;
 
 public interface ISistemaRestaurantes {
-    Pedido iniciarPedido (String clienteId, String restauranteId);
-
-    void consultarEstatisticasGlobais();
-
-    List<Produto> getProdutosFiltrados (String restauranteId, List<Alergenio> alergenios);
-
     List<Restaurante> getRestaurantes();
 
     List<Produto> getTodosProdutos();
@@ -70,9 +64,27 @@ public interface ISistemaRestaurantes {
 
     List<Tarefa> getTarefasPendentes(String restauranteId, String postoTrabalhoId);
 
-    void concluirTarefa(Tarefa tarefa, String restauranteId);
+    boolean concluirTarefa(Tarefa tarefa, String restauranteId);
 
     void adicionaStockIngrediente(String restauranteId, String ingredienteId, int quantidade);
 
     List<Pedido> getPedidosRestaurante(String restauranteId);
+
+    Produto getProduto(String produtoId);
+
+    List<Funcionario> getFuncionariosRestaurante(String restauranteId);
+
+    List<PostoTrabalho> getPostosTrabalho(String restauranteId);
+
+    void atribuiPostoTrabalho(String restauranteId, String funcionarioId, String postoTrabalhoId);
+
+    EstatisticasRestaurante getEstatisticasGlobais();
+
+    Pedido getPedido(String pedidoId, String restauranteId);
+
+    void enviaComunicado(String restauranteId, String msg);
+
+    String getComunicado (String restauranteId);
+
+    void atrasaPedido(String pedidoId, String restauranteId);
 }

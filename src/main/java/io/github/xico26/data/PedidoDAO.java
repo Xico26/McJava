@@ -1,7 +1,6 @@
 package io.github.xico26.data;
 
 import io.github.xico26.sistemarestaurantes.pedidos.*;
-import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -100,14 +99,14 @@ public class PedidoDAO implements Map<String, Pedido> {
         return p;
     }
 
-    private List<Produto> getProdutosDoPedido(Connection conn, String pedidoId) throws SQLException {
-        List<Produto> prods = new ArrayList<>();
-        String sql = "SELECT produto_id FROM Produtos_Pedido WHERE pedido_id = ?";
+    private Map<String,Integer> getProdutosDoPedido(Connection conn, String pedidoId) throws SQLException {
+        Map<String,Integer> prods = new HashMap<>();
+        String sql = "SELECT produto_id, quantidade FROM Produtos_Pedido WHERE pedido_id = ?";
         try (PreparedStatement pstm = conn.prepareStatement(sql)) {
             pstm.setString(1, pedidoId);
             try (ResultSet rs = pstm.executeQuery()) {
                 while (rs.next()) {
-                    prods.add(ProdutoDAO.getInstance().get(rs.getString("produto_id")));
+                    prods.put(rs.getString("produto_id"), rs.getInt("quantidade"));
                 }
             }
         }
@@ -116,7 +115,7 @@ public class PedidoDAO implements Map<String, Pedido> {
 
     private Pagamento getPagamentoPedido (Connection conn, String pagamentoId) {
         Pagamento pagamento = null;
-        String sql = "SELECT id FROM Pagamento WHERE id = ?";
+        String sql = "SELECT * FROM Pagamento WHERE id = ?";
         try (PreparedStatement pstm = conn.prepareStatement(sql)) {
             pstm.setString(1, pagamentoId);
             try (ResultSet rs = pstm.executeQuery()) {
@@ -128,7 +127,7 @@ public class PedidoDAO implements Map<String, Pedido> {
 
                     pagamento.setId(rs.getString("id"));
                     pagamento.setEfetuado(rs.getBoolean("efetuado"));
-                    pagamento.setData(rs.getObject("data_pedido", LocalDateTime.class));
+                    pagamento.setData(rs.getObject("data_pagamento", LocalDateTime.class));
                 }
             }
         } catch (SQLException e) {
@@ -144,7 +143,7 @@ public class PedidoDAO implements Map<String, Pedido> {
         String sqlPedido = """
             INSERT INTO Pedido (id, nif_cliente, notas_pedido, data_pedido, tempo_efetivo, tipo_entrega, estado_pedido, pagamento_id, restaurante_id)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (id) DO UPDATE SET 
+            ON CONFLICT (id) DO UPDATE SET
                 nif_cliente = EXCLUDED.nif_cliente,
                 notas_pedido = EXCLUDED.notas_pedido,
                 estado_pedido = EXCLUDED.estado_pedido,
@@ -179,10 +178,11 @@ public class PedidoDAO implements Map<String, Pedido> {
             }
 
             if (value.getProdutos() != null) {
-                try (PreparedStatement pstmIns = conn.prepareStatement("INSERT INTO Produtos_Pedido (pedido_id, produto_id) VALUES (?, ?)")) {
-                    for (Produto prod : value.getProdutos()) {
+                try (PreparedStatement pstmIns = conn.prepareStatement("INSERT INTO Produtos_Pedido (pedido_id, produto_id, quantidade) VALUES (?, ?, ?)")) {
+                    for (Map.Entry<String, Integer> entry : value.getProdutos().entrySet()) {
                         pstmIns.setString(1, value.getId());
-                        pstmIns.setString(2, prod.getId());
+                        pstmIns.setString(2, entry.getKey());
+                        pstmIns.setInt(3, entry.getValue());
                         pstmIns.executeUpdate();
                     }
                 }

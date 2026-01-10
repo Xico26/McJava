@@ -1,5 +1,7 @@
 package io.github.xico26.sistemarestaurantes.pedidos.processamento;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Tarefa {
@@ -8,15 +10,21 @@ public class Tarefa {
     private String nome;
     private String postoTrabalho;
     private String notas;
+    private int duracaoEstimada;
+    private LocalDateTime inicio;
+    private LocalDateTime fim;
     private EstadoTarefa estado;
+    private int qty;
 
-    public Tarefa (String pedidoId, String nome, String postoTrabalho, String notas) {
+    public Tarefa (String pedidoId, String nome, String postoTrabalho, String notas, int duracaoEstimada, int qty) {
         this.id = UUID.randomUUID().toString();
         this.pedidoId = pedidoId;
         this.nome = nome;
         this.postoTrabalho = postoTrabalho;
         this.notas = notas;
         this.estado = EstadoTarefa.PENDENTE;
+        this.duracaoEstimada = duracaoEstimada;
+        this.qty = qty;
     }
 
     public Tarefa (Tarefa t) {
@@ -26,6 +34,10 @@ public class Tarefa {
         this.postoTrabalho = t.getPostoTrabalho();
         this.notas = t.getNotas();
         this.estado = t.getEstado();
+        this.duracaoEstimada = t.getDuracaoEstimada();
+        this.qty = t.getQty();
+        this.inicio = t.getInicio();
+        this.fim = t.getFim();
     }
 
     public String getId() {
@@ -72,15 +84,53 @@ public class Tarefa {
         return estado;
     }
 
+    public int getDuracaoEstimada() {
+        return duracaoEstimada;
+    }
+
+    public void setDuracaoEstimada(int duracaoEstimada) {
+        this.duracaoEstimada = duracaoEstimada;
+    }
+
+    public int getDuracaoEfetiva() {
+        return (int) Duration.between(inicio, fim).getSeconds();
+    }
+
+    public LocalDateTime getInicio() {
+        return inicio;
+    }
+
+    public void setInicio(LocalDateTime inicio) {
+        this.inicio = inicio;
+    }
+
+    public LocalDateTime getFim() {
+        return fim;
+    }
+
+    public void setFim(LocalDateTime fim) {
+        this.fim = fim;
+    }
+
     public void setEstado(EstadoTarefa estado) {
         this.estado = estado;
     }
 
+    public int getQty() {
+        return qty;
+    }
+
+    public void setQty(int qty) {
+        this.qty = qty;
+    }
+
     public void iniciarTarefa () {
+        this.inicio = LocalDateTime.now();
         this.estado = EstadoTarefa.EM_EXECUCAO;
     }
 
     public void terminarTarefa () {
+        this.fim = LocalDateTime.now();
         this.estado = EstadoTarefa.CONCLUIDO;
     }
 

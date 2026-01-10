@@ -33,18 +33,13 @@ public class RestauranteFacade implements IGestRestaurante {
     }
 
     @Override
-    public Map<String, Funcionario> getFuncionarios() {
-        return Map.of();
-    }
-
-    @Override
-    public boolean verificarStockIngrediente(String ingredienteId) {
-        return false;
+    public List<Funcionario> getFuncionarios() {
+        return this.funcionarios.getFuncionariosByRestaurante(this.restaurante.getId());
     }
 
     @Override
     public List<PostoTrabalho> getPostosTrabalho() {
-        return List.of();
+        return this.restaurante.getPostosTrabalho();
     }
 
     @Override
@@ -52,12 +47,10 @@ public class RestauranteFacade implements IGestRestaurante {
         List<Pedido> pedidosRealizados = this.pedidos.getPedidosByRestaurante(this.restaurante.getId());
 
         int totalPedidos = pedidosRealizados.size();
-        double faturacao = pedidosRealizados.stream().mapToDouble(Pedido::getValor).sum();
+        double faturacao = pedidosRealizados.stream().mapToDouble(Pedido::getPreco).sum();
         double tempoMedioEspera = (pedidosRealizados.stream().mapToDouble(Pedido::getTempoEfetivo).sum()) / totalPedidos;
 
-        EstatisticasRestaurante er = new EstatisticasRestaurante(totalPedidos, faturacao, tempoMedioEspera);
-
-        return er;
+        return new EstatisticasRestaurante(totalPedidos, faturacao, tempoMedioEspera);
     }
 
     @Override
@@ -68,11 +61,6 @@ public class RestauranteFacade implements IGestRestaurante {
     }
 
     @Override
-    public void atribuirPedido(Pedido p, PostoTrabalho pt) {
-
-    }
-
-    @Override
     public boolean existemMenus() {
         List<Produto> todosProdutos = new ArrayList<>(ProdutoDAO.getInstance().getTodos());
 
@@ -80,7 +68,7 @@ public class RestauranteFacade implements IGestRestaurante {
                 .filter(p -> (p instanceof Menu))
                 .map(p -> (Menu) p)
                 .anyMatch(m -> m.getProdutos().stream()
-                    .allMatch(p -> haStockIngredientesProduto(p)));
+                    .allMatch(this::haStockIngredientesProduto));
     }
 
     @Override
@@ -89,7 +77,7 @@ public class RestauranteFacade implements IGestRestaurante {
 
         return todosProdutos.stream()
                 .filter(p -> !(p instanceof Menu))
-                .anyMatch(p -> haStockIngredientesProduto(p));
+                .anyMatch(this::haStockIngredientesProduto);
     }
 
     @Override
@@ -106,14 +94,46 @@ public class RestauranteFacade implements IGestRestaurante {
 
     @Override
     public void adicionarPedido(Pedido pedido) {
-        this.pedidos.adicionarPedido(pedido);
+        pedido.setEstadoPedido(EstadoPedido.EM_FILA);
 
-        for (Produto prod: pedido.getProdutos()) {
+        int tempoEstimado = processarPedido(pedido);
+        pedido.setTempoEstimado(tempoEstimado);
+
+        this.restaurante.addPedido(pedido);
+        this.pedidos.adicionarPedido(pedido);
+        save();
+    }
+
+    private int processarPedido(Pedido p) {
+        int tempoEstimado = 0;
+
+        for (Map.Entry<String,Integer> entry: p.getProdutos().entrySet()) {
+            Produto prod = ProdutoDAO.getInstance().get(entry.getKey());
+            int qty = entry.getValue();
+            int tempoProduto = 0;
+
             for (EstagioPreparacao e: prod.getEstagiosPreparacao()) {
-                Tarefa t = new Tarefa(pedido.getId(), e.getNome(), e.getPostoTrabalho(), pedido.getNotasPedido());
-                this.restaurante.addTarefa(pedido.getId(), t);
+                int d = e.getDuracao() * qty;
+                Tarefa t = new Tarefa(p.getId(), e.getNome(), e.getPostoTrabalho(), p.getNotasPedido(), d, qty);
+                this.restaurante.addTarefa(p.getId(), t);
+                tempoProduto += d;
+            }
+
+            for (IngredienteProduto ip: prod.getIngredientes()) {
+                int totalQty = ip.getQuantidade() * qty;
+                this.restaurante.removerStockIngrediente(ip.getIngrediente().getId(), totalQty);
+            }
+
+            if (tempoProduto > tempoEstimado) {
+                tempoEstimado = tempoProduto;
             }
         }
+
+        return tempoEstimado;
+    }
+
+    public void save() {
+        RestauranteDAO.getInstance().put(this.restaurante.getId(), this.restaurante);
     }
 
     @Override
@@ -131,11 +151,15 @@ public class RestauranteFacade implements IGestRestaurante {
         return this.restaurante;
     }
 
+    public String getNomePosto(String postoTrabalhoId) {
+        return this.restaurante.getPostoTrabalho(postoTrabalhoId).getNome();
+    }
+
     @Override
     public List<Tarefa> getTarefasPendentes(String postoTrabalhoId) {
         return this.restaurante.getTarefas().values().stream()
                 .flatMap(List::stream)
-                .filter(t -> t.getPostoTrabalho().equals(postoTrabalhoId))
+                .filter(t -> t.getPostoTrabalho().equals(getNomePosto(postoTrabalhoId)))
                 .filter(t -> t.getEstado() != EstadoTarefa.CONCLUIDO)
                 .toList();
     }
@@ -149,8 +173,8 @@ public class RestauranteFacade implements IGestRestaurante {
     }
 
     @Override
-    public void concluirTarefa(Tarefa tarefa) {
-        tarefa.setEstado(EstadoTarefa.CONCLUIDO);
+    public boolean concluirTarefa(Tarefa tarefa) {
+        tarefa.terminarTarefa();
 
         String pedidoId = tarefa.getPedidoId();
 
@@ -162,12 +186,75 @@ public class RestauranteFacade implements IGestRestaurante {
             this.pedidos.concluirPedido(pedidoId);
             this.restaurante.removeTarefas(pedidoId);
         }
+
+        return pedidoCompleto;
     }
 
     @Override
     public void adicionaStockIngrediente(String ingredienteId, int quantidade) {
         this.restaurante.adicionarStockIngrediente(ingredienteId, quantidade);
 
-        RestauranteDAO.getInstance().put(this.restaurante.getId(), this.restaurante);
+        save();
+    }
+
+    @Override
+    public void atribuiPostoTrabalho(String funcionarioId, String postoTrabalhoId) {
+        PostoTrabalho atual = null;
+        String postoAtualId =  this.restaurante.getPostoTrabalhoFuncionario(funcionarioId);
+
+        if (postoAtualId != null) {
+            atual = this.restaurante.getPostoTrabalho(getPostoTrabalhoFuncionario(funcionarioId));
+        }
+
+        PostoTrabalho pt = this.restaurante.getPostoTrabalho(postoTrabalhoId);
+
+        if (pt != null) {
+            pt.setFuncionarioId(funcionarioId);
+            RestauranteDAO.getInstance().updateFuncionarioPostoTrabalho(postoTrabalhoId, funcionarioId);
+            if (atual != null) {
+                atual.setFuncionarioId(null);
+                RestauranteDAO.getInstance().updateFuncionarioPostoTrabalho(postoAtualId, null);
+            }
+        } else {
+            throw new IllegalArgumentException("Posto de trabalho inválido!");
+        }
+    }
+
+    @Override
+    public void enviaComunicado(String msg) {
+        this.restaurante.setComunicados(msg);
+    }
+
+    @Override
+    public String getComunicado() {
+        return this.restaurante.getComunicados();
+    }
+
+    @Override
+    public void atrasaPedido(String pedidoId) {
+        Pedido p = this.pedidos.getPedido(pedidoId);
+
+        p.setTempoEstimado(p.getTempoEstimado() + 600);
+        p.setPosicaoOrdem(p.getPosicaoOrdem() + 5);
+    }
+
+    @Override
+    public List<Produto> filtrarProdutosDisponiveis(List<Produto> produtos) {
+        return produtos.stream()
+                .filter(p -> !(p instanceof Menu))
+                .filter(this::haStockIngredientesProduto)
+                .toList();
+    }
+
+    @Override
+    public List<Menu> filtrarMenusDisponiveis(List<Menu> menus) {
+        return menus.stream()
+                .filter(this::haStockIngredientesProduto)
+                .toList();
+    }
+
+    @Override
+    public Pedido getPedido(String pedidoId) {
+        return this.restaurante.getPedidos().get(pedidoId);
     }
 }

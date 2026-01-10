@@ -8,15 +8,16 @@ import io.github.xico26.sistemarestaurantes.ingredientes.Ingrediente;
 import io.github.xico26.sistemarestaurantes.pedidos.Pedido;
 import io.github.xico26.sistemarestaurantes.produtos.*;
 import io.github.xico26.sistemarestaurantes.restaurante.EstatisticasRestaurante;
+import io.github.xico26.sistemarestaurantes.restaurante.PostoTrabalho;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
 
 import java.util.*;
 
 public class GestaoUI {
-    private ISistemaRestaurantes sistemaRestaurantes;
-    private Scanner scanner;
-    private String managerId;
-    public String cargoFuncionario;
+    private final ISistemaRestaurantes sistemaRestaurantes;
+    private final Scanner scanner;
+    private final String managerId;
+    public final String cargoFuncionario;
 
     public GestaoUI(ISistemaRestaurantes sistemaRestaurantes, String managerId, String cargo) {
         this.sistemaRestaurantes = sistemaRestaurantes;
@@ -36,17 +37,17 @@ public class GestaoUI {
 
     private void menuPrincipal() {
         MenuUI menu = new MenuUI("Selecione uma opção", new String[] {
-                "Consultar Estatísticas",
+                "Consultar Estatísticas Globais",
                 "Gerir Restaurantes",
                 "Gerir Produtos",
                 "Gerir Ingredientes",
         });
 
-        menu.setPreCondition(2, () -> Objects.equals(this.cargoFuncionario, "ADMINISTRADOR"));
+        menu.setPreCondition(1, () -> Objects.equals(this.cargoFuncionario, "ADMINISTRADOR"));
         menu.setPreCondition(3, () -> Objects.equals(this.cargoFuncionario, "ADMINISTRADOR"));
         menu.setPreCondition(4, () -> Objects.equals(this.cargoFuncionario, "ADMINISTRADOR"));
 
-        menu.setHandler(1, this::consultarEstatisticas);
+        menu.setHandler(1, this::consultarEstatisticasGlobais);
         menu.setHandler(2, this::gerirRestaurantes);
         menu.setHandler(3, this::gerirProdutos);
         menu.setHandler(4, this::gerirIngredientes);
@@ -54,8 +55,13 @@ public class GestaoUI {
         menu.run();
     }
 
-    private void consultarEstatisticas() {
+    private void consultarEstatisticasGlobais() {
+        System.out.println("ESTATISTICAS GLOBAIS");
+        EstatisticasRestaurante estatisticasRestaurante = this.sistemaRestaurantes.getEstatisticasGlobais();
 
+        System.out.println("Tempo médio de espera: " + estatisticasRestaurante.getTempoMedioEspera() + " segundos");
+        System.out.println("Número total de pedidos: " + estatisticasRestaurante.getTotalPedidos());
+        System.out.println("Faturação: " + estatisticasRestaurante.getFaturacao() + "€");
     }
 
     private void gerirRestaurantes() {
@@ -94,16 +100,31 @@ public class GestaoUI {
         MenuUI menu = new MenuUI("Gerir Restaurante", new String[] {
                 "Ver estatísticas",
                 "Adicionar Funcionário",
+                "Atribuir Posto de Trabalho",
+                "Ver Postos de Trabalho",
                 "Ver Pedidos Atuais",
                 "Gerir Stocks",
+                "Enviar Comunicado ao Staff",
         });
 
         menu.setHandler(1, () -> verEstatisticasRestaurante(restaurante));
         menu.setHandler(2, () -> adicionarFuncionario(restaurante.getId()));
-        menu.setHandler(3, () -> verPedidosRestaurante(restaurante.getId()));
-        menu.setHandler(4, () -> gerirStocksRestaurante(restaurante.getId()));
+        menu.setHandler(3, () -> selecionarFuncionario(restaurante.getId()));
+        menu.setHandler(4, () -> verPostosTrabalho(restaurante.getId()));
+        menu.setHandler(5, () -> verPedidosRestaurante(restaurante.getId()));
+        menu.setHandler(6, () -> gerirStocksRestaurante(restaurante.getId()));
+        menu.setHandler(7, () -> enviarComunicado(restaurante.getId()));
 
         menu.run();
+    }
+
+    private void verEstatisticasRestaurante(Restaurante r) {
+        System.out.println("ESTATISTICAS DO RESTAURANTE - " + r.getLocalizacao());
+        EstatisticasRestaurante estatisticasRestaurante = this.sistemaRestaurantes.getEstatisticasRestaurante(r.getId());
+
+        System.out.println("Tempo médio de espera: " + estatisticasRestaurante.getTempoMedioEspera() + " segundos");
+        System.out.println("Número total de pedidos: " + estatisticasRestaurante.getTotalPedidos());
+        System.out.println("Faturação: " + estatisticasRestaurante.getFaturacao() + "€");
     }
 
     private void adicionarFuncionario(String restauranteId) {
@@ -130,13 +151,65 @@ public class GestaoUI {
 
     }
 
-    private void verEstatisticasRestaurante(Restaurante r) {
-        System.out.println("ESTATISTICAS DO RESTAURANTE - " + r.getLocalizacao());
-        EstatisticasRestaurante estatisticasRestaurante = this.sistemaRestaurantes.getEstatisticasRestaurante(r.getId());
+    private void selecionarFuncionario(String restauranteId) {
+        List<Funcionario> funcionarios = this.sistemaRestaurantes.getFuncionariosRestaurante(restauranteId);
 
-        System.out.println("Tempo médio de espera: " + estatisticasRestaurante.getTempoMedioEspera() + " minutos");
-        System.out.println("Número total de pedidos: " + estatisticasRestaurante.getTotalPedidos());
-        System.out.println("Faturação: " + estatisticasRestaurante.getFaturacao() + "€");
+        if (funcionarios.isEmpty()) {
+            System.out.println("Nenhum Funcionário encontrado!");
+            return;
+        }
+
+        String[] nomesFuncionarios = funcionarios.stream().map(Funcionario::getNome).toArray(String[]::new);
+        MenuUI menu = new MenuUI("Selecionar Funcionário", nomesFuncionarios);
+
+        for (int i = 0; i < nomesFuncionarios.length; i++) {
+            int index = i;
+            menu.setHandler(index + 1, () -> selecionarPostoTrabalho(restauranteId, funcionarios.get(index).getId()));
+        }
+
+        menu.runOnce();
+    }
+
+    private void selecionarPostoTrabalho (String restauranteId, String funcionarioId) {
+        List<PostoTrabalho> postosTrabalho = this.sistemaRestaurantes.getPostosTrabalho(restauranteId);
+
+        if (postosTrabalho.isEmpty()) {
+            System.out.println("Nenhum Posto de Trabalho encontrado!");
+            return;
+        }
+
+        String[] nomesPostos = postosTrabalho.stream().map(PostoTrabalho::getNome).toArray(String[]::new);
+        MenuUI menu = new MenuUI("Selecionar Posto de Trabalho", nomesPostos);
+
+        for (int i = 0; i < nomesPostos.length; i++) {
+            int index = i;
+            menu.setHandler(index + 1, () -> {
+                this.sistemaRestaurantes.atribuiPostoTrabalho(restauranteId, funcionarioId, postosTrabalho.get(index).getId());
+                System.out.println("Atribuido ao posto de trabalho!");
+            });
+        }
+
+        menu.runOnce();
+    }
+
+    private void verPostosTrabalho(String restauranteId) {
+        List<PostoTrabalho> postosTrabalho = this.sistemaRestaurantes.getPostosTrabalho(restauranteId);
+
+        if (postosTrabalho.isEmpty()) {
+            System.out.println("Nenhum Posto de Trabalho encontrado!");
+            return;
+        }
+
+        for (PostoTrabalho pt : postosTrabalho) {
+            System.out.print("* " + pt.getNome());
+            String fId = pt.getFuncionarioId();
+            if (fId != null) {
+                Funcionario f =  this.sistemaRestaurantes.getFuncionario(fId);
+                System.out.print(" - Funcionário: " + f.getNome());
+
+            }
+            System.out.print("\n");
+        }
     }
 
     private void verPedidosRestaurante(String restauranteId) {
@@ -144,10 +217,25 @@ public class GestaoUI {
 
         if (pedidosAtuais.isEmpty()) {
             System.out.println("Sem pedidos!");
+            return;
         }
 
+        System.out.println("--------------------");
+        System.out.println();
+
         for (Pedido pedido : pedidosAtuais) {
-            System.out.println(pedido);
+            System.out.print(pedido);
+            printProdutosPedido(pedido.getProdutos());
+            System.out.print("\n");
+            System.out.println("--------------------");
+            System.out.println();
+        }
+        System.out.print("\n");
+    }
+
+    private void printProdutosPedido(Map<String,Integer> produtos) {
+        for (Map.Entry<String,Integer> entry : produtos.entrySet()) {
+            System.out.println(this.sistemaRestaurantes.getProduto(entry.getKey()) + " - " + entry.getValue());
         }
     }
 
@@ -158,9 +246,7 @@ public class GestaoUI {
         });
 
         menu.setHandler(1, () -> mostrarInventario(restauranteId));
-        menu.setHandler(2, () -> {
-            adicionarStock(restauranteId);
-        });
+        menu.setHandler(2, () -> adicionarStock(restauranteId));
 
         menu.run();
     }
@@ -198,6 +284,15 @@ public class GestaoUI {
         }
 
         menu.run();
+    }
+
+    private void enviarComunicado(String restauranteId) {
+        System.out.print("Intoduza a mensagem a enviar aos funcionários: ");
+        String msg = scanner.nextLine();
+
+        this.sistemaRestaurantes.enviaComunicado(restauranteId, msg);
+
+        System.out.println("Mensagem envidada!");
     }
 
     private void adicionarRestaurante() {
@@ -264,22 +359,29 @@ public class GestaoUI {
         try {
             System.out.print("Introduza o preço: ");
             preco = scanner.nextDouble();
-            System.out.print("Introduza o peso, em gramas: ");
-            peso = scanner.nextInt();
         } catch (InputMismatchException e) {
             System.out.println("Input inválido!");
             return;
         }
 
         scanner.nextLine();
-        List<Alergenio> alergenios = selecionarAlergenios();
 
         Produto p = null;
+        List<Alergenio> alergenios = new ArrayList<>();
 
         if (tipo[0].equals("Menu")) {
             List<Produto> produtosMenu = adicionarProdutosMenu();
-            p = new Menu(nome, preco, peso, alergenios, produtosMenu);
+            p = new Menu(nome, preco, 0, alergenios, produtosMenu);
         } else {
+            try {
+                System.out.print("Introduza o peso, em gramas: ");
+                peso = scanner.nextInt();
+            } catch (InputMismatchException e) {
+                System.out.println("Input inválido!");
+                return;
+            }
+
+            alergenios = selecionarAlergenios();
             Map<String,Integer> ingredientesMap = selecionarIngredientes();
             List<EstagioPreparacao> estagios;
             if (ingredientesMap == null) {
@@ -300,6 +402,7 @@ public class GestaoUI {
         }
 
         this.sistemaRestaurantes.adicionaProduto(p);
+        System.out.println("Produto adicionado!");
     }
 
     private Map<String,Integer> selecionarIngredientes() {
@@ -375,7 +478,7 @@ public class GestaoUI {
             String nome = scanner.nextLine();
             System.out.print("Introduza o posto de trabalho (Grelha/Forno/Fritadeira/Preparação): ");
             String posto = scanner.nextLine();
-            System.out.print("Introduza o tempo estimado (minutos, valor inteiro): ");
+            System.out.print("Introduza o tempo estimado (segundos): ");
             int tempo = scanner.nextInt();
             scanner.nextLine();
             String ingrediente = selecionarIngrediente(ingredientesProduto);

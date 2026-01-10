@@ -24,7 +24,7 @@ public class IngredienteDAO implements Map<String, Ingrediente> {
         int i = 0;
         try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
              Statement stm = conn.createStatement();
-             ResultSet rs = stm.executeQuery("SELECT count(*) FROM Ingrediente");) {
+             ResultSet rs = stm.executeQuery("SELECT count(*) FROM Ingrediente")) {
             if(rs.next()) {
                 i = rs.getInt(1);
             }

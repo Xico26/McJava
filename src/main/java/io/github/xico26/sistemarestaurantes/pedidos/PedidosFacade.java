@@ -1,8 +1,9 @@
 package io.github.xico26.sistemarestaurantes.pedidos;
 
 import io.github.xico26.data.PedidoDAO;
-import io.github.xico26.sistemarestaurantes.produtos.Produto;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,28 +13,6 @@ public class PedidosFacade implements IGestPedidos {
 
     public PedidosFacade() {
         this.pedidos = PedidoDAO.getInstance();
-    }
-
-    @Override
-    public int calcularTempoEstimado(Pedido p) {
-        return 0;
-    }
-
-    @Override
-    public Pedido criarPedido(String clienteId, List<Produto> produtos, Pagamento pagamento, TipoEntrega tipoEntrega, String notas, String restauranteId) {
-        Pedido p = new Pedido(clienteId, notas, produtos, pagamento, tipoEntrega, restauranteId);
-
-        return p;
-    }
-
-    @Override
-    public void processarPedido(Pedido p) {
-
-    }
-
-    @Override
-    public Pedido getPedido(String id) {
-        return this.getPedido(id);
     }
 
     @Override
@@ -57,7 +36,13 @@ public class PedidosFacade implements IGestPedidos {
 
         if (p != null) {
             p.setEstadoPedido(EstadoPedido.PRONTO);
+            p.setTempoEfetivo((int) Duration.between(p.getDataPedido(), LocalDateTime.now()).getSeconds());
             this.pedidos.put(pedidoId, p);
         }
+    }
+
+    @Override
+    public Pedido getPedido(String pedidoId) {
+        return this.pedidos.get(pedidoId);
     }
 }

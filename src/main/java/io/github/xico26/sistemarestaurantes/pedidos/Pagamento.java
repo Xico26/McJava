@@ -66,10 +66,6 @@ public class Pagamento {
         this.efetuado = efetuado;
     }
 
-    public void efetuarPagamento () {
-        this.efetuado = true;
-    }
-
     public void aumentaTotal (double valor) {
         this.valor += valor;
     }

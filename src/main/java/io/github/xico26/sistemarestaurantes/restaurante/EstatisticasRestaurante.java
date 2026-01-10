@@ -1,9 +1,9 @@
 package io.github.xico26.sistemarestaurantes.restaurante;
 
 public class EstatisticasRestaurante {
-    private int totalPedidos;
-    private double faturacao;
-    private double tempoMedioEspera;
+    private final int totalPedidos;
+    private final double faturacao;
+    private final double tempoMedioEspera;
 
     public EstatisticasRestaurante(int totalPedidos, double faturacao, double tempoMedioEspera) {
         this.totalPedidos = totalPedidos;

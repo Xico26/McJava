@@ -8,7 +8,6 @@ package io.github.xico26.ui;
 
 import io.github.xico26.sistemarestaurantes.ISistemaRestaurantes;
 import io.github.xico26.sistemarestaurantes.SistemaRestaurantesFacade;
-import io.github.xico26.sistemarestaurantes.produtos.Produto;
 import io.github.xico26.sistemarestaurantes.restaurante.Restaurante;
 
 import java.util.List;
@@ -16,8 +15,8 @@ import java.util.Objects;
 import java.util.Scanner;
 
 public class UIGlobal {
-    private ISistemaRestaurantes sistemaRestaurantes;
-    private Scanner scanner;
+    private final ISistemaRestaurantes sistemaRestaurantes;
+    private final Scanner scanner;
 
     /**
      * Construtor.
@@ -50,8 +49,8 @@ public class UIGlobal {
                 "Modo Gestor"
         });
 
-        // menuUI.setPreCondition(1, ()->this.sistemaRestaurantes.existemRestaurantes());
-        // menuUI.setPreCondition(2, ()->this.sistemaRestaurantes.existemRestaurantes());
+        menuUI.setPreCondition(1, ()->this.sistemaRestaurantes.existemRestaurantes());
+        menuUI.setPreCondition(2, ()->this.sistemaRestaurantes.existemRestaurantes());
 
         menuUI.setHandler(1, this::modoKiosk);
         menuUI.setHandler(2, this::modoPostoTrabalho);
@@ -78,7 +77,7 @@ public class UIGlobal {
             });
         }
 
-        menuRestaurantes.run();
+        menuRestaurantes.runOnce();
     }
 
     private void modoPostoTrabalho() {

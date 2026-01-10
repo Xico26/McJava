@@ -10,6 +10,7 @@ import io.github.xico26.sistemarestaurantes.produtos.Menu;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Kiosk {
@@ -116,6 +117,8 @@ public class Kiosk {
                     menusFiltrados.add(menu);
                 }
             }
+        } else {
+            menusFiltrados.addAll(menus);
         }
 
         if (menusFiltrados.isEmpty()) {
@@ -128,15 +131,9 @@ public class Kiosk {
         for (int i = 0; i < menusFiltrados.size(); i++) {
             int index = i;
             menuMenus.setHandler(index+1,() -> {
-                if (!this.pedidoAtual.getProdutos().contains(menusFiltrados.get(index))) {
-                    this.pedidoAtual.adicionarProduto(menusFiltrados.get(index));
-                    System.out.println("Menu adicionado com sucesso! Lista de produtos atualizada:");
-                    for (Produto produto : this.pedidoAtual.getProdutos()) {
-                        System.out.println(produto);
-                    }
-                } else {
-                    System.out.println("Menu já adicionado!");
-                }
+                this.pedidoAtual.adicionarProduto(menusFiltrados.get(index), 1);
+                System.out.println("Menu adicionado com sucesso! Lista de produtos atualizada:");
+                printProdutosPedido(this.pedidoAtual.getProdutos());
             });
         }
 
@@ -178,34 +175,33 @@ public class Kiosk {
         for (int i = 0; i < produtosFiltrados.size(); i++) {
             int index = i;
             menuProdutos.setHandler(index+1,() -> {
-                if (!this.pedidoAtual.getProdutos().contains(produtosFiltrados.get(index))) {
-                    this.pedidoAtual.adicionarProduto(produtosFiltrados.get(index));
-                    System.out.println("Produto adicionado com sucesso! Lista de produtos atualizada:");
-                    for (Produto produto : this.pedidoAtual.getProdutos()) {
-                        System.out.println(produto);
-                    }
-                } else {
-                    System.out.println("Produto já adicionado!");
-                }
+                this.pedidoAtual.adicionarProduto(produtosFiltrados.get(index), 1);
+                System.out.println("Produto adicionado com sucesso! Lista de produtos atualizada:");
+                printProdutosPedido(this.pedidoAtual.getProdutos());
             });
         }
 
         menuProdutos.run();
     }
 
+    private void printProdutosPedido(Map<String,Integer> produtos) {
+        for (Map.Entry<String,Integer> entry : produtos.entrySet()) {
+            System.out.println(this.sistemaRestaurantes.getProduto(entry.getKey()) + " - " + entry.getValue());
+        }
+    }
+
     private void visualizarPedido() {
         System.out.println("PEDIDO ATUAL");
-        List<Produto> produtos = this.pedidoAtual.getProdutos();
+        Map<String,Integer> produtos = this.pedidoAtual.getProdutos();
 
-        for (Produto produto : produtos) {
-            System.out.println(produto);
-        }
+        printProdutosPedido(produtos);
 
         System.out.println("Valor total: " + this.pedidoAtual.getPreco() + "€");
     }
 
     private void menuFinalizarPedidoInicial() {
         System.out.println("FINALIZAR PEDIDO");
+        scanner.nextLine();
 
         MenuUI menuNotas = new MenuUI ("Deseja adicionar notas ao seu pedido?", new String[]{
                 "Sim",

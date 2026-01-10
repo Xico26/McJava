@@ -215,4 +215,50 @@ public class FuncionarioDAO implements Map<String, Funcionario> {
         }
         return null;
     }
+
+    public List<Funcionario> getFuncionariosByRestaurante (String restauranteId) {
+        List<Funcionario> res = new ArrayList<>();
+
+        String sql = "SELECT id FROM Funcionario WHERE restaurante_id = ?";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
+
+            pstm.setString(1, restauranteId);
+
+            try (ResultSet rs = pstm.executeQuery()) {
+                while (rs.next()) {
+                    res.add(this.get(rs.getString("id")));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+        return res;
+    }
+
+    public List<String> getFuncionariosIdByRestaurante (String restauranteId) {
+        List<String> res = new ArrayList<>();
+
+        String sql = "SELECT id FROM Funcionario WHERE restaurante_id = ?";
+
+        try (Connection conn = DriverManager.getConnection(DAOConfig.URL, DAOConfig.USERNAME, DAOConfig.PASSWORD);
+             PreparedStatement pstm = conn.prepareStatement(sql)) {
+
+            pstm.setString(1, restauranteId);
+
+            try (ResultSet rs = pstm.executeQuery()) {
+                while (rs.next()) {
+                    res.add(rs.getString("id"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+
+        return res;
+    }
 }

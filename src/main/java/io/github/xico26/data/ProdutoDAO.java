@@ -147,48 +147,50 @@ public class ProdutoDAO implements Map<String, Produto> {
                 pstm.executeUpdate();
             }
 
-            try (PreparedStatement del = conn.prepareStatement("DELETE FROM Ingrediente_Produto WHERE produto_id=?")) {
-                del.setString(1, value.getId());
-                del.executeUpdate();
-            }
-            String insIng = "INSERT INTO Ingrediente_Produto (produto_id, ingrediente_id, quantidade) VALUES (?, ?, ?)";
-            try (PreparedStatement pstm = conn.prepareStatement(insIng)) {
-                for (IngredienteProduto ip : value.getIngredientes()) {
-                    pstm.setString(1, value.getId());
-                    pstm.setString(2, ip.getIngrediente().getId());
-                    pstm.setInt(3, ip.getQuantidade());
-                    pstm.executeUpdate();
+            if (!(value instanceof Menu)) {
+                try (PreparedStatement del = conn.prepareStatement("DELETE FROM Ingrediente_Produto WHERE produto_id=?")) {
+                    del.setString(1, value.getId());
+                    del.executeUpdate();
                 }
-            }
-
-            try (PreparedStatement del = conn.prepareStatement("DELETE FROM Alergenio_Produto WHERE produto_id=?")) {
-                del.setString(1, value.getId());
-                del.executeUpdate();
-            }
-            String insAlerg = "INSERT INTO Alergenio_Produto (produto_id, alergenio_id) VALUES (?, ?)";
-            try (PreparedStatement pstm = conn.prepareStatement(insAlerg)) {
-                for (Alergenio a: value.getAlergenios()) {
-                    pstm.setString(1, value.getId());
-                    pstm.setString(2, a.getId());
-                    pstm.executeUpdate();
+                String insIng = "INSERT INTO Ingrediente_Produto (produto_id, ingrediente_id, quantidade) VALUES (?, ?, ?)";
+                try (PreparedStatement pstm = conn.prepareStatement(insIng)) {
+                    for (IngredienteProduto ip : value.getIngredientes()) {
+                        pstm.setString(1, value.getId());
+                        pstm.setString(2, ip.getIngrediente().getId());
+                        pstm.setInt(3, ip.getQuantidade());
+                        pstm.executeUpdate();
+                    }
                 }
-            }
 
-            try (PreparedStatement del = conn.prepareStatement("DELETE FROM Estagio_Preparacao WHERE produto_id=?")) {
-                del.setString(1, value.getId());
-                del.executeUpdate();
-            }
-            String insEst = "INSERT INTO Estagio_Preparacao (id, produto_id, nome, posto_trabalho, duracao_estimada, ingrediente_id, quantidade) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            try (PreparedStatement pstm = conn.prepareStatement(insEst)) {
-                for (EstagioPreparacao ep: value.getEstagiosPreparacao()) {
-                    pstm.setString(1, ep.getId());
-                    pstm.setString(2, value.getId());
-                    pstm.setString(3, ep.getNome());
-                    pstm.setString(4, ep.getPostoTrabalho());
-                    pstm.setInt(5, ep.getDuracao());
-                    pstm.setString(6, ep.getIngredienteId());
-                    pstm.setInt(7, ep.getQuantidade());
-                    pstm.executeUpdate();
+                try (PreparedStatement del = conn.prepareStatement("DELETE FROM Alergenio_Produto WHERE produto_id=?")) {
+                    del.setString(1, value.getId());
+                    del.executeUpdate();
+                }
+                String insAlerg = "INSERT INTO Alergenio_Produto (produto_id, alergenio_id) VALUES (?, ?)";
+                try (PreparedStatement pstm = conn.prepareStatement(insAlerg)) {
+                    for (Alergenio a: value.getAlergenios()) {
+                        pstm.setString(1, value.getId());
+                        pstm.setString(2, a.getId());
+                        pstm.executeUpdate();
+                    }
+                }
+
+                try (PreparedStatement del = conn.prepareStatement("DELETE FROM Estagio_Preparacao WHERE produto_id=?")) {
+                    del.setString(1, value.getId());
+                    del.executeUpdate();
+                }
+                String insEst = "INSERT INTO Estagio_Preparacao (id, produto_id, nome, posto_trabalho, duracao_estimada, ingrediente_id, quantidade) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                try (PreparedStatement pstm = conn.prepareStatement(insEst)) {
+                    for (EstagioPreparacao ep: value.getEstagiosPreparacao()) {
+                        pstm.setString(1, ep.getId());
+                        pstm.setString(2, value.getId());
+                        pstm.setString(3, ep.getNome());
+                        pstm.setString(4, ep.getPostoTrabalho());
+                        pstm.setInt(5, ep.getDuracao());
+                        pstm.setString(6, ep.getIngredienteId());
+                        pstm.setInt(7, ep.getQuantidade());
+                        pstm.executeUpdate();
+                    }
                 }
             }
 

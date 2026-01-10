@@ -27,6 +27,8 @@ public class Restaurante {
         this.pedidos = new HashMap<>();
         this.comunicados = "";
         this.tarefas = new HashMap<>();
+
+        criarPostosTrabalho();
     }
 
     public Restaurante (Restaurante r) {
@@ -90,7 +92,7 @@ public class Restaurante {
     }
 
     public Map<String, Pedido> getPedidos() {
-        return pedidos;
+        return new HashMap<>(this.pedidos);
     }
 
     public void setPedidos(Map<String, Pedido> pedidos) {
@@ -132,8 +134,18 @@ public class Restaurante {
 
     public String getPostoTrabalhoFuncionario (String funcionarioId) {
         for (PostoTrabalho p : this.postosTrabalho) {
-            if (p.getFuncionarioId().equals(funcionarioId)) {
-                return p.getNome();
+            if (p.getFuncionarioId() != null && p.getFuncionarioId().equals(funcionarioId)) {
+                return p.getId();
+            }
+        }
+
+        return null;
+    }
+
+    public PostoTrabalho getPostoTrabalho (String postoTrabalhoId) {
+        for (PostoTrabalho p : this.postosTrabalho) {
+            if (p.getId().equals(postoTrabalhoId)) {
+                return p;
             }
         }
 
@@ -142,6 +154,28 @@ public class Restaurante {
 
     public void adicionarStockIngrediente(String ingredienteId, int quantidade) {
         this.getArmazem().adicionarStockIngrediente(ingredienteId, quantidade);
+    }
+
+    public void removerStockIngrediente(String ingredienteId, int qty) {
+        this.getArmazem().removerStockIngrediente(ingredienteId, qty);
+    }
+
+    public void criarPostosTrabalho() {
+        PostoTrabalho grelha = new PostoTrabalho("Grelha");
+        PostoTrabalho forno = new PostoTrabalho("Forno");
+        PostoTrabalho fritadeira = new PostoTrabalho("Fritadeira");
+        PostoTrabalho preparacao = new  PostoTrabalho("Preparação");
+
+        this.postosTrabalho.add(grelha);
+        this.postosTrabalho.add(forno);
+        this.postosTrabalho.add(fritadeira);
+        this.postosTrabalho.add(preparacao);
+    }
+
+    public void addPedido(Pedido pedido) {
+        if (!this.pedidos.containsKey(pedido.getId())) {
+            this.pedidos.put(pedido.getId(), pedido);
+        }
     }
 
     @Override
