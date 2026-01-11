@@ -98,7 +98,7 @@ public class Produto {
     }
 
     public List<Alergenio> getAlergenios() {
-        return alergenios;
+        return new ArrayList<>(alergenios);
     }
 
     public void setAlergenios(List<Alergenio> alergenios) {
@@ -106,19 +106,19 @@ public class Produto {
     }
 
     public List<EstagioPreparacao> getEstagiosPreparacao() {
-        return estagiosPreparacao;
+        return new ArrayList<>(estagiosPreparacao);
     }
 
     public void setEstagiosPreparacao(List<EstagioPreparacao> estagiosPreparacao) {
-        this.estagiosPreparacao = estagiosPreparacao;
+        this.estagiosPreparacao = new ArrayList<>(estagiosPreparacao);
     }
 
     public List<IngredienteProduto> getIngredientes() {
-        return ingredientes;
+        return new ArrayList<>(ingredientes);
     }
 
     public void setIngredientes(List<IngredienteProduto> ingredientes) {
-        this.ingredientes = ingredientes;
+        this.ingredientes = new ArrayList<>(ingredientes);
     }
 
     public boolean contemAlergeniosExcluidos (List<Alergenio> alergenios) {

@@ -1,9 +1,6 @@
 package io.github.xico26.data;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 public class DatabaseManager {
     public static void initialize () {
@@ -168,6 +165,22 @@ public class DatabaseManager {
                     );""");
             stm.executeUpdate("ALTER TABLE Funcionario ADD COLUMN IF NOT EXISTS restaurante_id VARCHAR(50) REFERENCES Restaurante(id)");
 
+            String checkQuery = "SELECT COUNT(*) FROM Funcionario WHERE id = '0'";
+            try (ResultSet rs = stm.executeQuery(checkQuery)) {
+                if (rs.next() && rs.getInt(1) == 0) {
+                    String query = "INSERT INTO Funcionario (id, nome, contacto, username, password, cargo, restaurante_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                        pstmt.setString(1, "0");
+                        pstmt.setString(2, "admin");
+                        pstmt.setString(3, "200200200");
+                        pstmt.setString(4, "admin");
+                        pstmt.setString(5, "admin");
+                        pstmt.setString(6, "ADMINISTRADOR");
+                        pstmt.setNull(7, java.sql.Types.VARCHAR);
+                        pstmt.executeUpdate();
+                    }
+                }
+            }
         } catch (SQLException e) {
             // Erro a criar tabela...
             e.printStackTrace();

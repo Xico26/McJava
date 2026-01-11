@@ -76,19 +76,19 @@ public class Restaurante {
     }
 
     public List<PostoTrabalho> getPostosTrabalho() {
-        return postosTrabalho;
+        return new ArrayList<>(postosTrabalho);
     }
 
     public void setPostosTrabalho(List<PostoTrabalho> postosTrabalho) {
-        this.postosTrabalho = postosTrabalho;
+        this.postosTrabalho = new ArrayList<>(postosTrabalho);
     }
 
     public Map<String, Funcionario> getFuncionarios() {
-        return funcionarios;
+        return new HashMap<>(funcionarios);
     }
 
     public void setFuncionarios(Map<String, Funcionario> funcionarios) {
-        this.funcionarios = funcionarios;
+        this.funcionarios = new HashMap<>(funcionarios);
     }
 
     public Map<String, Pedido> getPedidos() {
@@ -96,7 +96,7 @@ public class Restaurante {
     }
 
     public void setPedidos(Map<String, Pedido> pedidos) {
-        this.pedidos = pedidos;
+        this.pedidos = new HashMap<>(pedidos);
     }
 
     public String getComunicados() {
@@ -108,11 +108,11 @@ public class Restaurante {
     }
 
     public Map<String, List<Tarefa>> getTarefas() {
-        return tarefas;
+        return new HashMap<>(tarefas);
     }
 
     public void setTarefas(Map<String, List<Tarefa>> tarefas) {
-        this.tarefas = tarefas;
+        this.tarefas = new HashMap<>(tarefas);
     }
 
     public boolean temStockIngrediente (String nomeIngrediente, int quantidade) {

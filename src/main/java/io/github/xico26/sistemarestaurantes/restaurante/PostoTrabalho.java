@@ -47,11 +47,11 @@ public class PostoTrabalho {
     }
 
     public List<Tarefa> getTarefas() {
-        return tarefas;
+        return new ArrayList<>(tarefas);
     }
 
     public void setTarefas(List<Tarefa> tarefas) {
-        this.tarefas = tarefas;
+        this.tarefas = new ArrayList<>(tarefas);
     }
 
     public String getNome() {
