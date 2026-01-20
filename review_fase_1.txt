@@ -1,3 +1,0 @@
-Sobre o domínio, o mapa está bastante completo, talvez com alguns detalhes que não são relevantes para pensar no problema, como o Menu e o Ingrediente terem um ID e um nome, ou o nome da cadeia - parece que estamos a pensar na solução. 
-A notação está correta, e as associações entre as entidades chave parecem bem, incluído aquele atributo da relação “Stock”. Em relação aos use-cases, o adicionar nota e adicionar bebida vejo mais como extensões do que inclusões - posso efectuar o pedido sem os executar.
-Pergunto-me se estes <<include>> estão a ser tratados como um “import” de código. Revejam nos slides como se tratam estas associações entre use-cases. Alguns use-cases parecem muito simples - serão use-cases legítimos; faltará detalhe?
